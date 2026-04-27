@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useNavigate, Link } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -25,6 +26,7 @@ const STEPS = [
 
 export default function NewTenderWizardPage() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [error, setError] = useState(null);
 
@@ -179,7 +181,7 @@ export default function NewTenderWizardPage() {
     },
     onSuccess: (tender) => {
       qc.invalidateQueries({ queryKey: ["tenders"] });
-      window.location.href = `/dashboard/tenders/${tender.id}`;
+      navigate(`/dashboard/tenders/${tender.id}`);
     },
     onError: (e) => setError(e.message),
   });
@@ -196,7 +198,7 @@ export default function NewTenderWizardPage() {
     },
     onSuccess: (tender) => {
       qc.invalidateQueries({ queryKey: ["tenders"] });
-      window.location.href = `/dashboard/tenders/${tender.id}`;
+      navigate(`/dashboard/tenders/${tender.id}`);
     },
     onError: (e) => setError(e.message),
   });

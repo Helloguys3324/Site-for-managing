@@ -19,6 +19,9 @@ function getDb() {
   if (!_db) {
     _db = new Database(DB_PATH);
     _db.pragma("journal_mode = WAL");
+    _db.pragma("synchronous = NORMAL");
+    _db.pragma("busy_timeout = 5000");
+    _db.pragma("cache_size = -64000");
     _db.pragma("foreign_keys = ON");
     initSchema(_db);
   }
@@ -189,6 +192,26 @@ function initSchema(db) {
       new_values TEXT,
       timestamp TEXT DEFAULT (datetime('now'))
     );
+
+    CREATE INDEX IF NOT EXISTS idx_auth_users_org_id ON auth_users(org_id);
+    CREATE INDEX IF NOT EXISTS idx_procurement_plans_org_id ON procurement_plans(org_id);
+    CREATE INDEX IF NOT EXISTS idx_tenders_org_id ON tenders(org_id);
+    CREATE INDEX IF NOT EXISTS idx_tenders_status ON tenders(status);
+    CREATE INDEX IF NOT EXISTS idx_tenders_created_at ON tenders(created_at);
+    CREATE INDEX IF NOT EXISTS idx_offers_status ON offers(status);
+    CREATE INDEX IF NOT EXISTS idx_contracts_status ON contracts(status);
+    CREATE INDEX IF NOT EXISTS idx_tender_lots_tender_id ON tender_lots(tender_id);
+    CREATE INDEX IF NOT EXISTS idx_evaluation_criteria_tender_id ON evaluation_criteria(tender_id);
+    CREATE INDEX IF NOT EXISTS idx_offers_tender_id ON offers(tender_id);
+    CREATE INDEX IF NOT EXISTS idx_offers_bidder_org_id ON offers(bidder_org_id);
+    CREATE INDEX IF NOT EXISTS idx_offer_items_offer_id ON offer_items(offer_id);
+    CREATE INDEX IF NOT EXISTS idx_contracts_tender_id ON contracts(tender_id);
+    CREATE INDEX IF NOT EXISTS idx_contracts_offer_id ON contracts(offer_id);
+    CREATE INDEX IF NOT EXISTS idx_contract_milestones_contract_id ON contract_milestones(contract_id);
+    CREATE INDEX IF NOT EXISTS idx_plan_items_plan_id ON plan_items(plan_id);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
   `);
 
   // Seed data if empty

@@ -1,42 +1,8 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
+import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
 
-// WSM scoring algorithm (engine/scoring from master plan)
-function calculateWsmScore(scores) {
-  let total = 0;
-  for (const s of scores) {
-    const normalized =
-      (parseFloat(s.score) / parseFloat(s.max_score)) * parseFloat(s.weight);
-    total += normalized;
-  }
-  return Math.round(total * 100) / 100;
-}
-
-// Abnormally low tender detection — IQR method (engine/anomaly from master plan)
-function detectAbnormallyLow(prices, thresholdFactor = 1.5) {
-  if (prices.length < 4) return [];
-  const sorted = [...prices].sort((a, b) => a - b);
-  const n = sorted.length;
-  const q1 = sorted[Math.floor(n / 4)];
-  const q3 = sorted[Math.floor((3 * n) / 4)];
-  const iqr = q3 - q1;
-  const lowerBound = q1 - thresholdFactor * iqr;
-  return prices
-    .map((p, i) => (p < lowerBound ? i : -1))
-    .filter((i) => i !== -1);
-}
-
-// Rank offers — multi-key sort (engine/ranking from master plan §8.4)
-function rankOffers(evaluatedOffers) {
-  return [...evaluatedOffers].sort((a, b) => {
-    if (b.total_score !== a.total_score) return b.total_score - a.total_score;
-    if (parseFloat(a.total_price || 0) !== parseFloat(b.total_price || 0))
-      return parseFloat(a.total_price || 0) - parseFloat(b.total_price || 0);
-    if (a.submitted_at && b.submitted_at)
-      return new Date(a.submitted_at) - new Date(b.submitted_at);
-    return (a.reference_number || "").localeCompare(b.reference_number || "");
-  });
-}
+import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
 // Fisher-Yates shuffle seeded by evaluator_id — blind evaluation protocol (§5.4)
 // Deterministic per evaluator: same evaluator always sees same shuffled order
@@ -95,7 +61,7 @@ export async function GET(request) {
 
     // Anomaly detection on prices (before shuffling)
     const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
-    const anomalyIndices = detectAbnormallyLow(prices);
+    const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
         .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
@@ -103,10 +69,10 @@ export async function GET(request) {
     );
 
     // Compute WSM per offer
-    const evaluated = offers.map((offer) => {
+    const evaluated = await Promise.all(offers.map(async (offer) => {
       const offerScores = scores.filter((s) => s.offer_id === offer.id);
       const total_score = offerScores.length
-        ? calculateWsmScore(offerScores)
+        ? await calculateWsmScoreWasm(offerScores)
         : null;
       return {
         ...offer,
@@ -114,7 +80,7 @@ export async function GET(request) {
         total_score,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    });
+    }));
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;
@@ -125,7 +91,7 @@ export async function GET(request) {
 
     // Ranking (only scored offers)
     const fullyScored = evaluated.filter((o) => o.total_score !== null);
-    const ranked = rankOffers(fullyScored);
+    const ranked = await rankOffersWasm(fullyScored);
 
     return Response.json({
       criteria,

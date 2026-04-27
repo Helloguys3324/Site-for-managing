@@ -1,0 +1,3 @@
+## 2025-04-27 - Parent-Child Query Deduplication
+**Learning:** React Query doesn't deduplicate queries if their `queryKey` differs. The dashboard page fetched `/api/dashboard` with `["dashboard"]` while `<ActivityFeed>` fetched the same endpoint with `["dashboard-activity"]`. This triggered two identical, heavy database queries across components on mount, bypassing React Query's built-in deduplication cache.
+**Action:** When working on nested components or dashboard widgets, always check if the parent component is already fetching the required data. Pass data down as props instead of making identical network calls with different cache keys, significantly reducing backend load and resolving race conditions.

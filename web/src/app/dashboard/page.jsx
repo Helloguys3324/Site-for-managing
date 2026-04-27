@@ -109,7 +109,7 @@ export default function DashboardHome() {
             )}
           </div>
           <div className="p-5 flex-1 overflow-y-auto">
-            <ActivityFeed maxItems={8} />
+            <ActivityFeed activities={stats?.recentActivity} isLoading={isLoading} maxItems={8} />
           </div>
         </div>
 

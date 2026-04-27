@@ -1,5 +1,4 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
 import {
   ShieldCheck,
   Gavel,
@@ -71,18 +70,8 @@ const ACTION_MAP = {
 /**
  * ActivityFeed — recent audit log entries for the dashboard.
  */
-export default function ActivityFeed({ maxItems = 8 }) {
-  const { data, isLoading } = useQuery({
-    queryKey: ["dashboard-activity"],
-    queryFn: async () => {
-      const res = await fetch("/api/dashboard");
-      if (!res.ok) throw new Error("Failed to fetch");
-      return res.json();
-    },
-    staleTime: 30_000,
-  });
-
-  const activity = (data?.recentActivity || []).slice(0, maxItems);
+export default function ActivityFeed({ maxItems = 8, activities = [], isLoading = false }) {
+  const activity = activities.slice(0, maxItems);
 
   return (
     <div className="space-y-2">

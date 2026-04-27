@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useNavigate, Link } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
 import {
@@ -87,6 +88,7 @@ const formatDate = (d) =>
 export default function TenderDetailPage({ params }) {
   const { data: user } = useUser();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [newLot, setNewLot] = useState({
     title: "",
     description: "",
@@ -203,7 +205,7 @@ export default function TenderDetailPage({ params }) {
     onSuccess: (offer) => {
       qc.invalidateQueries({ queryKey: ["offers"] });
       if (typeof window !== "undefined") {
-        window.location.href = `/dashboard/offers/${offer.id}`;
+        navigate(`/dashboard/offers/${offer.id}`);
       }
     },
     onError: (e) => setCreateOfferError(e.message),
@@ -234,12 +236,12 @@ export default function TenderDetailPage({ params }) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-start gap-4">
-        <a
-          href="/dashboard/tenders"
+        <Link
+          to="/dashboard/tenders"
           className="p-2 rounded-lg hover:bg-slate-100 transition-colors mt-1"
         >
           <ArrowLeft size={20} className="text-slate-600" />
-        </a>
+        </Link>
         <div className="flex-1">
           <div className="flex items-center gap-3 flex-wrap mb-1">
             <span

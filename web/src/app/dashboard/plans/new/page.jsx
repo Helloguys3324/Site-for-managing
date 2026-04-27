@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
+import { useNavigate, Link } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Plus, Trash2 } from "lucide-react";
 
 export default function NewPlanPage() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
     year: new Date().getFullYear(),
@@ -38,7 +40,7 @@ export default function NewPlanPage() {
         });
       }
       qc.invalidateQueries({ queryKey: ["plans"] });
-      window.location.href = `/dashboard/plans/${plan.id}`;
+      navigate(`/dashboard/plans/${plan.id}`);
     },
     onError: (e) => setError(e.message),
   });
@@ -69,12 +71,12 @@ export default function NewPlanPage() {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
-        <a
-          href="/dashboard/plans"
+        <Link
+          to="/dashboard/plans"
           className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
         >
           <ArrowLeft size={20} className="text-slate-600" />
-        </a>
+        </Link>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
             New Procurement Plan
@@ -221,12 +223,12 @@ export default function NewPlanPage() {
       </div>
 
       <div className="flex justify-end gap-3">
-        <a
-          href="/dashboard/plans"
+        <Link
+          to="/dashboard/plans"
           className="px-6 py-2.5 border border-slate-200 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50"
         >
           Cancel
-        </a>
+        </Link>
         <button
           onClick={() => createPlan.mutate()}
           disabled={!form.title || !form.year || createPlan.isPending}

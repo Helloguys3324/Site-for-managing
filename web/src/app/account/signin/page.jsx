@@ -1,5 +1,6 @@
 import { useState } from "react";
 import useAuth from "@/utils/useAuth";
+import { motion } from "motion/react";
 
 function SigninPage() {
   const [error, setError] = useState(null);
@@ -56,13 +57,21 @@ function SigninPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#F8FAFC] p-4">
-      <form
+      <motion.form
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
         noValidate
         onSubmit={onSubmit}
         className="w-full max-w-md rounded-xl bg-white p-8 shadow-sm border border-slate-200"
       >
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-600">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-600"
+          >
             <svg
               className="h-8 w-8 text-white"
               fill="none"
@@ -76,15 +85,32 @@ function SigninPage() {
                 d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
               />
             </svg>
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">ProcureNet</h1>
-          <p className="mt-2 text-slate-600 text-sm">
+          </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="text-2xl font-bold text-slate-900"
+          >
+            ProcureNet
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="mt-2 text-slate-600 text-sm"
+          >
             Welcome back. Please sign in to your account.
-          </p>
+          </motion.p>
         </div>
 
         <div className="space-y-6">
-          <div className="space-y-2">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.5 }}
+            className="space-y-2"
+          >
             <label className="text-sm font-medium text-slate-700">
               Email Address
             </label>
@@ -97,8 +123,13 @@ function SigninPage() {
               placeholder="name@company.com"
               className="block w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
             />
-          </div>
-          <div className="space-y-2">
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.6 }}
+            className="space-y-2"
+          >
             <div className="flex items-center justify-between">
               <label className="text-sm font-medium text-slate-700">
                 Password
@@ -119,7 +150,7 @@ function SigninPage() {
               className="block w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-900 focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
               placeholder="••••••••"
             />
-          </div>
+          </motion.div>
 
           {error && (
             <div className="rounded-lg bg-red-50 p-3 text-xs text-red-500 border border-red-100">
@@ -127,13 +158,15 @@ function SigninPage() {
             </div>
           )}
 
-          <button
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
             className="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 transition-colors"
           >
             {loading ? "Signing in..." : "Sign In"}
-          </button>
+          </motion.button>
           <p className="text-center text-xs text-slate-500">
             Don't have an account?{" "}
             <a
@@ -144,7 +177,7 @@ function SigninPage() {
             </a>
           </p>
         </div>
-      </form>
+      </motion.form>
     </div>
   );
 }

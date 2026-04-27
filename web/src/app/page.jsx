@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import useUser from "@/utils/useUser";
+import { motion } from "motion/react";
 
 export default function Home() {
   const { data: user, loading } = useUser();
@@ -17,18 +18,13 @@ export default function Home() {
   return (
     <div className="flex h-screen w-full items-center justify-center bg-slate-50">
       <div className="flex flex-col items-center gap-4">
-        <div className="h-12 w-12 rounded-lg bg-blue-600 pulse-animation"></div>
+        <motion.div
+          className="h-12 w-12 rounded-lg bg-blue-600"
+          animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        ></motion.div>
         <p className="text-slate-500 font-medium">Initializing ProcureNet...</p>
       </div>
-      <style jsx global>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: .5; }
-        }
-        .pulse-animation {
-          animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-        }
-      `}</style>
     </div>
   );
 }

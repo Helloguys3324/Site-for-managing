@@ -49,7 +49,7 @@ export async function GET(request) {
 		<html>
 			<body>
 				<script>
-					window.parent.postMessage(${JSON.stringify(message)}, '*');
+					window.parent.postMessage(${JSON.stringify(message).replace(/</g, '\\u003c')}, '*');
 				</script>
 			</body>
 		</html>

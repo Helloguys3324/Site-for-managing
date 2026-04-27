@@ -14,28 +14,31 @@ async function inlineGoogleFonts(): Promise<void> {
     'link[rel="stylesheet"][href*="fonts.googleapis.com"]'
   ));
 
-  for (const link of links) {
-    try {
-      const href = link.href;
-      const res = await fetch(href);
-      let cssText = await res.text();
+  await Promise.all(
+    links.map(async (link) => {
+      try {
+        const href = link.href;
+        const res = await fetch(href);
+        let cssText = await res.text();
 
-      // Ensure font URLs are absolute
-      cssText = cssText.replace(/url\(([^)]+)\)/g, (match, url) => {
-        const clean = url.replace(/["']/g, "");
-        if (clean.startsWith("http")) {
-          return `url(${clean})`;
-        }
-        return `url(${new URL(clean, href).toString()})`;
-      });
+        // Ensure font URLs are absolute
+        cssText = cssText.replace(/url\(([^)]+)\)/g, (match, url) => {
+          const clean = url.replace(/["']/g, "");
+          if (clean.startsWith("http")) {
+            return `url(${clean})`;
+          }
+          return `url(${new URL(clean, href).toString()})`;
+        });
 
-      // Inject <style> with the CSS
-      const style = document.createElement("style");
-      style.textContent = cssText;
-      document.head.appendChild(style);
-    } catch (err) {
-    }
-  }
+        // Inject <style> with the CSS
+        const style = document.createElement("style");
+        style.textContent = cssText;
+        document.head.appendChild(style);
+      } catch (err) {
+        // Silently ignore errors for individual fonts to continue loading others
+      }
+    })
+  );
 
   // Wait for all fonts to actually load
   if ("fonts" in document) {

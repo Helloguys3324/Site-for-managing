@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import useUser from "@/utils/useUser";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
@@ -8,6 +8,7 @@ function DashboardLayout({ children }) {
   const { data: user, loading } = useUser();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Auto-collapse sidebar on mobile, expand on desktop
   useEffect(() => {
@@ -24,6 +25,12 @@ function DashboardLayout({ children }) {
       setSidebarOpen(false);
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!loading && user && (!user.role || !user.org_id)) {
+      navigate("/onboarding");
+    }
+  }, [loading, user, navigate]);
 
   if (loading) {
     return (
@@ -43,11 +50,7 @@ function DashboardLayout({ children }) {
     );
   }
 
-  // Redirect to onboarding if not complete
   if (user && (!user.role || !user.org_id)) {
-    if (typeof window !== "undefined") {
-      window.location.href = "/onboarding";
-    }
     return null;
   }
 

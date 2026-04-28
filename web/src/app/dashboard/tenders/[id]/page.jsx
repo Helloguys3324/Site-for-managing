@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
 import {
@@ -87,6 +88,7 @@ const formatDate = (d) =>
 export default function TenderDetailPage({ params }) {
   const { data: user } = useUser();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [newLot, setNewLot] = useState({
     title: "",
     description: "",
@@ -202,9 +204,7 @@ export default function TenderDetailPage({ params }) {
     },
     onSuccess: (offer) => {
       qc.invalidateQueries({ queryKey: ["offers"] });
-      if (typeof window !== "undefined") {
-        window.location.href = `/dashboard/offers/${offer.id}`;
-      }
+      navigate(`/dashboard/offers/${offer.id}`);
     },
     onError: (e) => setCreateOfferError(e.message),
   });

@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Plus, Trash2 } from "lucide-react";
 
 export default function NewPlanPage() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
     year: new Date().getFullYear(),
@@ -38,7 +40,7 @@ export default function NewPlanPage() {
         });
       }
       qc.invalidateQueries({ queryKey: ["plans"] });
-      window.location.href = `/dashboard/plans/${plan.id}`;
+      navigate(`/dashboard/plans/${plan.id}`);
     },
     onError: (e) => setError(e.message),
   });

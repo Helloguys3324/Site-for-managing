@@ -101,7 +101,7 @@ export const scheduleNotificationAsync = async (
   const timeoutId = setTimeout(() => {
     toast(message);
     scheduledNotifications.delete(identifier);
-  }, 1000);
+  }, 1000) as unknown as number;
 
   scheduledNotifications.set(identifier, {
     timeoutId,

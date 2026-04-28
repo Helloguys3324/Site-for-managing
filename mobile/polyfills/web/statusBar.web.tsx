@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Appearance, useColorScheme } from "react-native";
+import { Appearance, useColorScheme, View } from "react-native";
 import {
   StatusBar as ExpoStatusBar,
   type StatusBarStyle,
@@ -46,7 +46,12 @@ export const StatusBar = React.forwardRef<any, StatusBarProps>(
       postColorToParent(styleToBarColor(style, colorScheme));
     }, [style, colorScheme]);
 
-    return <ExpoStatusBar ref={ref} style={style} {...props} />;
+    // Use a wrapper instead of passing ref if ExpoStatusBar doesn't accept ref
+    return (
+      <View ref={ref as any} style={{ display: 'none' }}>
+        <ExpoStatusBar style={style} {...props} />
+      </View>
+    );
   }
 );
 

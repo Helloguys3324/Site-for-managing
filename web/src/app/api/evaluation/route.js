@@ -70,16 +70,26 @@ export async function GET(request) {
 
     // Compute WSM per offer
     const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
-      return {
-        ...offer,
-        scores: offerScores,
-        total_score,
-        is_abnormally_low: anomalousOfferIds.has(offer.id),
-      };
+      try {
+        const offerScores = scores.filter((s) => s.offer_id === offer.id);
+        const total_score = offerScores.length
+          ? await calculateWsmScoreWasm(offerScores)
+          : null;
+        return {
+          ...offer,
+          scores: offerScores,
+          total_score,
+          is_abnormally_low: anomalousOfferIds.has(offer.id),
+        };
+      } catch (err) {
+        console.error(`Failed to evaluate offer ${offer.id}:`, err);
+        return {
+          ...offer,
+          scores: scores.filter((s) => s.offer_id === offer.id),
+          total_score: null,
+          is_abnormally_low: anomalousOfferIds.has(offer.id),
+        };
+      }
     }));
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order

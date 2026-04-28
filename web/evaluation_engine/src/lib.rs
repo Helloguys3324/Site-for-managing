@@ -46,7 +46,9 @@ pub extern "C" fn calculate_wsm_score(
 
     let mut total = 0.0;
     for i in 0..len {
-        total += (scores[i] / max_scores[i]) * weights[i];
+        if max_scores[i] != 0.0 {
+            total += (scores[i] / max_scores[i]) * weights[i];
+        }
     }
 
     (total * 100.0).round() / 100.0
@@ -65,13 +67,21 @@ pub extern "C" fn detect_abnormally_low(
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
     let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    // Use select_nth_unstable_by instead of full sort for O(N) complexity
+    let (_, &mut (_, q3), _) = sorted.select_nth_unstable_by(q3_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    // Handle edge case where q1_idx == q3_idx or left partition is empty safely (though len < 4 guarantees this branch isn't hit for empty array, q1_idx and q3_idx could be the same for very small arrays but len < 4 check avoids it. We must ensure no panic).
+    let q1 = if q1_idx == q3_idx {
+        q3
+    } else {
+        // Since q1_idx < q3_idx, we only need to select from the left partition safely
+        let (_, &mut (_, val), _) = sorted[..q3_idx].select_nth_unstable_by(q1_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        val
+    };
+
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 
@@ -102,7 +112,7 @@ pub extern "C" fn rank_offers(
 
     let mut indices: Vec<usize> = (0..len).collect();
 
-    indices.sort_by(|&a, &b| {
+    indices.sort_unstable_by(|&a, &b| {
         // total_score descending
         if scores[b] != scores[a] {
             return scores[b].partial_cmp(&scores[a]).unwrap_or(std::cmp::Ordering::Equal);

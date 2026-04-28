@@ -69,18 +69,30 @@ export async function GET(request) {
     );
 
     // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
-      return {
-        ...offer,
-        scores: offerScores,
-        total_score,
-        is_abnormally_low: anomalousOfferIds.has(offer.id),
-      };
+    const evaluatedArray = await Promise.all(offers.map(async (offer) => {
+      try {
+        const offerScores = scores.filter((s) => s.offer_id === offer.id);
+        const total_score = offerScores.length
+          ? await calculateWsmScoreWasm(offerScores)
+          : null;
+        return {
+          ...offer,
+          scores: offerScores,
+          total_score,
+          is_abnormally_low: anomalousOfferIds.has(offer.id),
+        };
+      } catch (e) {
+        console.error(`Error evaluating offer ${offer.id}:`, e);
+        // Fallback to avoid aborting the entire batch
+        return {
+          ...offer,
+          scores: [],
+          total_score: null,
+          is_abnormally_low: false,
+        };
+      }
     }));
+    const evaluated = evaluatedArray;
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

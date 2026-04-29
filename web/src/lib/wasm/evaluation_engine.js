@@ -104,21 +104,27 @@ export async function rankOffersWasm(evaluatedOffers) {
     resultOffers.push(evaluatedOffers[idx]);
   }
 
-  // Handle reference_number tie-breaker
-  for(let i = 0; i < len - 1; i++) {
-      if (
-          resultOffers[i].total_score === resultOffers[i+1].total_score &&
-          parseFloat(resultOffers[i].total_price || 0) === parseFloat(resultOffers[i+1].total_price || 0) &&
-          new Date(resultOffers[i].submitted_at).getTime() === new Date(resultOffers[i+1].submitted_at).getTime()
-      ) {
-          if ((resultOffers[i].reference_number || "").localeCompare(resultOffers[i+1].reference_number || "") > 0) {
-              const tmp = resultOffers[i];
-              resultOffers[i] = resultOffers[i+1];
-              resultOffers[i+1] = tmp;
-              if (i > 0) i -= 2;
-          }
-      }
-  }
+  // Handle reference_number tie-breaker using stable sort for identical scoring items (O(N log N) worst-case vs O(N^2) pseudo-bubble sort)
+  resultOffers.sort((a, b) => {
+    // 1. Total score (descending)
+    if (a.total_score !== b.total_score) {
+      return (b.total_score || 0) - (a.total_score || 0);
+    }
+    // 2. Total price (ascending)
+    const aPrice = parseFloat(a.total_price || 0);
+    const bPrice = parseFloat(b.total_price || 0);
+    if (aPrice !== bPrice) {
+      return aPrice - bPrice;
+    }
+    // 3. Submitted at (ascending)
+    const aTime = a.submitted_at ? new Date(a.submitted_at).getTime() : 0;
+    const bTime = b.submitted_at ? new Date(b.submitted_at).getTime() : 0;
+    if (aTime !== bTime) {
+      return aTime - bTime;
+    }
+    // 4. Reference number (ascending) tie-breaker
+    return (a.reference_number || "").localeCompare(b.reference_number || "");
+  });
 
   instance.dealloc(scoresPtr, len);
   instance.dealloc(pricesPtr, len);

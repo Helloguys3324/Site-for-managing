@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import {
   ShieldCheck,
   Gavel,
@@ -84,22 +85,50 @@ export default function ActivityFeed({ maxItems = 8 }) {
 
   const activity = (data?.recentActivity || []).slice(0, maxItems);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15
+      }
+    }
+  };
+
   return (
-    <div className="space-y-2">
+    <motion.div
+      className="space-y-2"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       {isLoading ? (
         Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 p-3">
+          <motion.div key={i} variants={itemVariants} className="flex items-center gap-3 p-3">
             <div className="w-9 h-9 rounded-full bg-slate-100 shrink-0" />
             <div className="flex-1 space-y-1.5">
               <div className="h-3 bg-slate-100 rounded w-40" />
               <div className="h-2.5 bg-slate-100 rounded w-28" />
             </div>
-          </div>
+          </motion.div>
         ))
       ) : activity.length === 0 ? (
-        <div className="py-8 text-center text-slate-400 text-sm">
+        <motion.div variants={itemVariants} className="py-8 text-center text-slate-400 text-sm">
           No recent activity
-        </div>
+        </motion.div>
       ) : (
         activity.map((entry, idx) => {
           const config = ACTION_MAP[entry.action] || {
@@ -109,9 +138,11 @@ export default function ActivityFeed({ maxItems = 8 }) {
           };
           const Icon = config.icon;
           return (
-            <div
+            <motion.div
               key={idx}
-              className="flex items-start gap-3 px-1 py-2 hover:bg-slate-50 rounded-lg transition-colors"
+              variants={itemVariants}
+              whileHover={{ x: 4, backgroundColor: "rgb(248 250 252)" }}
+              className="flex items-start gap-3 px-2 py-2.5 rounded-lg transition-colors cursor-default"
             >
               <div className={`p-2 rounded-lg shrink-0 ${config.color}`}>
                 <Icon size={14} />
@@ -129,10 +160,10 @@ export default function ActivityFeed({ maxItems = 8 }) {
               <span className="text-xs text-slate-400 shrink-0 mt-0.5">
                 {formatRelativeTime(entry.timestamp)}
               </span>
-            </div>
+            </motion.div>
           );
         })
       )}
-    </div>
+    </motion.div>
   );
 }

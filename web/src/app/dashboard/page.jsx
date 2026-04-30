@@ -1,6 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
+import { motion } from "motion/react";
 import {
   FileText,
   Gavel,
@@ -56,10 +57,39 @@ export default function DashboardHome() {
     },
   ].filter(Boolean);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+        delayChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15
+      }
+    }
+  };
+
   return (
-    <div className="space-y-8 pb-12">
+    <motion.div
+      className="space-y-8 pb-12"
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 animate-fade-in">
+      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
           <p className="text-slate-500 mt-1 flex items-center gap-2">
@@ -73,27 +103,29 @@ export default function DashboardHome() {
         {quickLinks.length > 0 && (
           <div className="flex gap-3 flex-wrap">
             {quickLinks.slice(0, 2).map((link) => (
-              <a
+              <motion.a
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-2 px-4 py-2 ${link.color} text-white rounded-xl text-sm font-semibold shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5`}
+                className={`flex items-center gap-2 px-4 py-2 ${link.color} text-white rounded-xl text-sm font-semibold shadow-sm transition-colors`}
               >
                 <link.icon size={18} /> {link.label}
-              </a>
+              </motion.a>
             ))}
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* KPI Cards */}
-      <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+      <motion.div variants={itemVariants}>
         <KpiCards stats={stats} isLoading={isLoading} userRole={user?.role} />
-      </div>
+      </motion.div>
 
       {/* Main grid */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Activity Feed — 2 cols */}
-        <div className="xl:col-span-2 section-card animate-slide-up flex flex-col" style={{ animationDelay: '200ms' }}>
+        <motion.div variants={itemVariants} className="xl:col-span-2 section-card flex flex-col">
           <div className="section-header">
             <h3 className="section-title flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-blue-500" />
@@ -111,10 +143,10 @@ export default function DashboardHome() {
           <div className="p-5 flex-1 overflow-y-auto">
             <ActivityFeed maxItems={8} />
           </div>
-        </div>
+        </motion.div>
 
         {/* System overview */}
-        <div className="section-card p-6 flex flex-col justify-between animate-slide-up" style={{ animationDelay: '300ms' }}>
+        <motion.div variants={itemVariants} className="section-card p-6 flex flex-col justify-between">
           <div className="space-y-6">
             <h3 className="section-title">System Overview</h3>
             
@@ -199,16 +231,16 @@ export default function DashboardHome() {
               audit-logged and immutable.
             </p>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Bottom row — deadline timeline + budget chart */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 animate-slide-up" style={{ animationDelay: '400ms' }}>
+      <motion.div variants={itemVariants} className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <DeadlineTimeline />
         {["admin", "procurement_officer", "auditor"].includes(user?.role) && (
           <BudgetChart />
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

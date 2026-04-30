@@ -1,6 +1,7 @@
 "use client";
 import { Gavel, TrendingUp, Inbox, FileSignature } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { motion } from "motion/react";
 
 /**
  * KpiCards — KPI summary grid for the dashboard.
@@ -57,26 +58,58 @@ export default function KpiCards({ stats, isLoading, userRole }) {
     },
   ];
 
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        type: "spring",
+        stiffness: 100,
+        damping: 15
+      }
+    }
+  };
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <motion.div
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      initial="hidden"
+      animate="visible"
+      variants={{
+        visible: {
+          transition: {
+            staggerChildren: 0.1
+          }
+        }
+      }}
+    >
       {kpis.map((kpi) => (
-        <a
+        <motion.a
           key={kpi.label}
           href={kpi.href}
-          className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group"
+          variants={itemVariants}
+          whileHover={{
+            y: -5,
+            scale: 1.02,
+            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)"
+          }}
+          whileTap={{ scale: 0.98 }}
+          className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm transition-colors hover:border-blue-300 group block relative overflow-hidden"
         >
-          <div className="flex items-center justify-between mb-4">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <div className="flex items-center justify-between mb-4 relative z-10">
             <div className={`p-2.5 rounded-xl ${kpi.bg}`}>
               <kpi.icon size={20} className={kpi.color} />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors tabular-nums">
+          <div className="text-2xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors tabular-nums relative z-10">
             {kpi.value}
           </div>
-          <div className="text-sm text-slate-600 mt-1">{kpi.label}</div>
-          <div className="text-xs text-slate-400 mt-0.5">{kpi.sub}</div>
-        </a>
+          <div className="text-sm text-slate-600 mt-1 relative z-10">{kpi.label}</div>
+          <div className="text-xs text-slate-400 mt-0.5 relative z-10">{kpi.sub}</div>
+        </motion.a>
       ))}
-    </div>
+    </motion.div>
   );
 }

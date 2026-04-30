@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import useUser from "@/utils/useUser";
 
 function OnboardingPage() {
   const { data: user, loading: userLoading } = useUser();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [orgName, setOrgName] = useState("");
@@ -20,9 +22,9 @@ function OnboardingPage() {
   // Redirect if already onboarded
   useEffect(() => {
     if (!userLoading && user?.role && user?.org_id) {
-      window.location.href = "/dashboard";
+      navigate("/dashboard");
     }
-  }, [user, userLoading]);
+  }, [user, userLoading, navigate]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -46,7 +48,7 @@ function OnboardingPage() {
         localStorage.removeItem("pendingRole");
       }
 
-      window.location.href = "/dashboard";
+      navigate("/dashboard");
     } catch (err) {
       setError(err.message);
       setLoading(false);

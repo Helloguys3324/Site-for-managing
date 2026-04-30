@@ -1,18 +1,20 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router";
 import useUser from "@/utils/useUser";
 
 export default function Home() {
   const { data: user, loading } = useUser();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!loading) {
       if (user) {
-        window.location.href = "/dashboard";
+        navigate("/dashboard");
       } else {
-        window.location.href = "/account/signin";
+        navigate("/account/signin");
       }
     }
-  }, [user, loading]);
+  }, [user, loading, navigate]);
 
   return (
     <div className="flex h-screen w-full items-center justify-center bg-slate-50">

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -25,6 +26,7 @@ const STEPS = [
 
 export default function NewTenderWizardPage() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [error, setError] = useState(null);
 
@@ -152,26 +154,34 @@ export default function NewTenderWizardPage() {
       // 2. Add lots in parallel
       if (lots.length > 0) {
         await Promise.all(
-          lots.map((lot) =>
-            fetch(`/api/tenders/${tender.id}/lots`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(lot),
-            }),
-          ),
+          lots.map(async (lot) => {
+            try {
+              await fetch(`/api/tenders/${tender.id}/lots`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(lot),
+              });
+            } catch (err) {
+              console.error("Failed to add lot:", err);
+            }
+          })
         );
       }
 
       // 3. Add criteria in parallel
       if (criteria.length > 0) {
         await Promise.all(
-          criteria.map((c) =>
-            fetch(`/api/tenders/${tender.id}/criteria`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(c),
-            }),
-          ),
+          criteria.map(async (c) => {
+            try {
+              await fetch(`/api/tenders/${tender.id}/criteria`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(c),
+              });
+            } catch (err) {
+              console.error("Failed to add criteria:", err);
+            }
+          })
         );
       }
 
@@ -179,7 +189,7 @@ export default function NewTenderWizardPage() {
     },
     onSuccess: (tender) => {
       qc.invalidateQueries({ queryKey: ["tenders"] });
-      window.location.href = `/dashboard/tenders/${tender.id}`;
+      navigate(`/dashboard/tenders/${tender.id}`);
     },
     onError: (e) => setError(e.message),
   });
@@ -196,7 +206,7 @@ export default function NewTenderWizardPage() {
     },
     onSuccess: (tender) => {
       qc.invalidateQueries({ queryKey: ["tenders"] });
-      window.location.href = `/dashboard/tenders/${tender.id}`;
+      navigate(`/dashboard/tenders/${tender.id}`);
     },
     onError: (e) => setError(e.message),
   });

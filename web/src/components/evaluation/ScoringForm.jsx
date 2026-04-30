@@ -23,7 +23,24 @@ export default function ScoringForm({
   const eligibleOffers = offers.filter(
     (o) => !["draft", "withdrawn"].includes(o.status),
   );
-  const selectedOffer = eligibleOffers.find((o) => o.id === selectedOfferId);
+
+  // O(1) lookup map for eligible offers by id
+  const eligibleOffersMap = {};
+  eligibleOffers.forEach(o => {
+    eligibleOffersMap[o.id] = o;
+  });
+
+  const selectedOffer = eligibleOffersMap[selectedOfferId];
+
+  // O(1) lookup map for existing scores by criteria_id
+  const existingScoresMap = {};
+  if (selectedOffer?.scores) {
+    selectedOffer.scores.forEach(s => {
+      if (s.evaluator_id === currentUserId) {
+        existingScoresMap[s.criteria_id] = s;
+      }
+    });
+  }
 
   const handleSubmit = async () => {
     if (!selectedOfferId) {
@@ -85,9 +102,7 @@ export default function ScoringForm({
       {selectedOfferId && criteria.length > 0 && (
         <div className="space-y-4">
           {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
-            );
+            const existing = existingScoresMap[c.id];
             const val = scores[c.id] ?? existing?.score ?? "";
             const pct =
               val !== ""

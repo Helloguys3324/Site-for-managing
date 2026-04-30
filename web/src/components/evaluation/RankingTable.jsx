@@ -56,7 +56,16 @@ export default function RankingTable({ offers = [], criteria = [] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {offers.map((offer) => (
+            {offers.map((offer) => {
+              // O(1) lookup map for existing scores by criteria_id
+              const scoresMap = {};
+              if (offer.scores) {
+                offer.scores.forEach(s => {
+                  scoresMap[s.criteria_id] = s;
+                });
+              }
+
+              return (
               <tr
                 key={offer.id}
                 className={
@@ -94,9 +103,7 @@ export default function RankingTable({ offers = [], criteria = [] }) {
                   <StatusBadge status={offer.status} />
                 </td>
                 {criteria.map((c) => {
-                  const score = offer.scores?.find(
-                    (s) => s.criteria_id === c.id,
-                  );
+                  const score = scoresMap[c.id];
                   return (
                     <td
                       key={c.id}

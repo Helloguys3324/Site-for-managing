@@ -221,15 +221,26 @@ export default function EvaluatePage({ params }) {
             </select>
           </div>
 
-          {selectedOffer && criteria.length > 0 && (
+          {selectedOffer && criteria.length > 0 && (() => {
+            // O(1) lookup map for selected offer
+            const offerMap = {};
+            offers.forEach(o => { offerMap[o.id] = o; });
+            const offer = offerMap[selectedOffer];
+
+            // O(1) lookup map for existing scores by criteria_id
+            const existingScoresMap = {};
+            if (offer?.scores) {
+              offer.scores.forEach(s => {
+                if (s.evaluator_id === user?.id) {
+                  existingScoresMap[s.criteria_id] = s;
+                }
+              });
+            }
+
+            return (
             <div className="space-y-4">
               {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
+                const existingScore = existingScoresMap[c.id];
                 return (
                   <div
                     key={c.id}

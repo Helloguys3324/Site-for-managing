@@ -1,28 +1,15 @@
 import * as React from 'react';
 import { useSession } from "@auth/create/react";
 
-
 const useUser = () => {
-  const { data: session, status } = useSession();
-  const id = session?.user?.id
-
-  const [user, setUser] = React.useState(session?.user ?? null);
-
-  const fetchUser = React.useCallback(async (session) => {
-  return session?.user;
-}, [])
+  const { data: session, status, update } = useSession();
+  const user = session?.user ?? null;
 
   const refetchUser = React.useCallback(() => {
-    if(process.env.NEXT_PUBLIC_CREATE_ENV === "PRODUCTION") {
-      if (id) {
-        fetchUser(session).then(setUser);
-      } else {
-        setUser(null);
-      }
+    if (update) {
+      update();
     }
-  }, [fetchUser, id])
-
-  React.useEffect(refetchUser, [refetchUser]);
+  }, [update]);
 
   // Demo Mode override
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -30,12 +17,14 @@ const useUser = () => {
     return { user: demoUser, data: demoUser, loading: false, refetch: () => {} };
   }
 
-  if (process.env.NEXT_PUBLIC_CREATE_ENV !== "PRODUCTION") {
-    return { user, data: session?.user || null, loading: status === 'loading', refetch: refetchUser };
-  }
-  return { user, data: user, loading: status === 'loading' || (status === 'authenticated' && !user), refetch: refetchUser };
+  return {
+    user,
+    data: user,
+    loading: status === 'loading' || (status === 'authenticated' && !user),
+    refetch: refetchUser
+  };
 };
 
-export { useUser }
+export { useUser };
 
 export default useUser;

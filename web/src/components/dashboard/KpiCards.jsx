@@ -1,6 +1,22 @@
 "use client";
 import { Gavel, TrendingUp, Inbox, FileSignature } from "lucide-react";
+import { motion } from "motion/react";
 import { formatCurrency } from "@/lib/utils";
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, scale: 0.95, y: 10 },
+  show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+};
 
 /**
  * KpiCards — KPI summary grid for the dashboard.
@@ -58,12 +74,20 @@ export default function KpiCards({ stats, isLoading, userRole }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="show"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+    >
       {kpis.map((kpi) => (
-        <a
+        <motion.a
           key={kpi.label}
           href={kpi.href}
-          className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group"
+          variants={cardVariants}
+          whileHover={{ y: -5, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)", borderColor: "#93c5fd" }}
+          whileTap={{ scale: 0.98 }}
+          className="block bg-white p-6 rounded-xl border border-slate-200 shadow-sm transition-colors group"
         >
           <div className="flex items-center justify-between mb-4">
             <div className={`p-2.5 rounded-xl ${kpi.bg}`}>
@@ -75,8 +99,8 @@ export default function KpiCards({ stats, isLoading, userRole }) {
           </div>
           <div className="text-sm text-slate-600 mt-1">{kpi.label}</div>
           <div className="text-xs text-slate-400 mt-0.5">{kpi.sub}</div>
-        </a>
+        </motion.a>
       ))}
-    </div>
+    </motion.div>
   );
 }

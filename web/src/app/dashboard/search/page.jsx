@@ -1,6 +1,7 @@
 "use client";
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "motion/react";
 import useUser from "@/utils/useUser";
 import { formatCurrency, formatDate, humanize } from "@/lib/utils";
 import { Search, Gavel, FileText, FileSignature, ChevronRight } from "lucide-react";
@@ -130,20 +131,39 @@ export default function SearchPage() {
             results for <span className="text-slate-900 font-semibold">"{query}"</span>
           </div>
           
-          <div className="space-y-3 stagger">
-            {results.map((result, idx) => {
-              const Icon = TYPE_ICON[result.type] || FileText;
-              const colorClass = TYPE_COLORS[result.type] || "text-slate-600 bg-slate-50 border-slate-200";
-              const link = TYPE_LINKS[result.type]?.(result.id) || "#";
+          <motion.div
+            className="space-y-3"
+            initial="hidden"
+            animate="show"
+            variants={{
+              hidden: { opacity: 0 },
+              show: {
+                opacity: 1,
+                transition: { staggerChildren: 0.05 }
+              }
+            }}
+          >
+            <AnimatePresence mode="popLayout">
+              {results.map((result, idx) => {
+                const Icon = TYPE_ICON[result.type] || FileText;
+                const colorClass = TYPE_COLORS[result.type] || "text-slate-600 bg-slate-50 border-slate-200";
+                const link = TYPE_LINKS[result.type]?.(result.id) || "#";
 
-              return (
-                <a
-                  key={`${result.type}-${result.id}-${idx}`}
-                  href={link}
-                  className="card-interactive block animate-slide-up"
-                >
-                  <div className="p-4 sm:p-5">
-                    <div className="flex items-start gap-4">
+                return (
+                  <motion.a
+                    key={`${result.type}-${result.id}`}
+                    href={link}
+                    layout
+                    initial={{ opacity: 0, scale: 0.95, y: 15 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
+                    whileHover={{ scale: 1.01, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)" }}
+                    whileTap={{ scale: 0.99 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    className="card-interactive block"
+                  >
+                    <div className="p-4 sm:p-5">
+                      <div className="flex items-start gap-4">
                       <div className={`p-3 rounded-xl border shrink-0 ${colorClass}`}>
                         <Icon size={20} />
                       </div>
@@ -189,10 +209,11 @@ export default function SearchPage() {
                       </div>
                     </div>
                   </div>
-                </a>
+                </motion.a>
               );
             })}
-          </div>
+            </AnimatePresence>
+          </motion.div>
         </div>
       )}
 

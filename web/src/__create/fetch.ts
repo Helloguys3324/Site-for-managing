@@ -12,7 +12,8 @@ const safeStringify = (value: unknown) =>
 const postToParent = (level: string, text: string, extra: unknown) => {
   try {
     if (isBackend() || !window.parent || window.parent === window) {
-      ('level' in console ? console[level] : console.log)(text, extra);
+      const consoleObj = console as Record<string, any>;
+      (level in consoleObj ? consoleObj[level] : consoleObj.log)(text, extra);
       return;
     }
     window.parent.postMessage(

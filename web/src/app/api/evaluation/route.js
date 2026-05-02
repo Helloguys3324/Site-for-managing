@@ -60,11 +60,12 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    const validOffers = offers.filter((o) => parseFloat(o.total_price) > 0);
+    const prices = validOffers.map((o) => parseFloat(o.total_price));
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
+        .map((i) => validOffers[i]?.id)
         .filter(Boolean),
     );
 

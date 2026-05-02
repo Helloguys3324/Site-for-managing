@@ -61,7 +61,7 @@ export class DeviceErrorBoundaryWrapper extends React.Component<
     const logger = getTestFlightLogger();
     if (logger) {
       const serialized = serializeError(error);
-      logger.logError(`[ERROR_BOUNDARY] ${serialized.message ?? JSON.stringify(serialized)}`);
+      logger.logError(`[ERROR_BOUNDARY] ${typeof serialized === 'object' && serialized !== null && 'message' in serialized ? serialized.message : JSON.stringify(serialized)}`);
     }
     reportErrorToRemote({ error })
       .then(({ success, error: fetchError }) => {

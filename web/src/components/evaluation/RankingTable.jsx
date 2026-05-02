@@ -93,19 +93,22 @@ export default function RankingTable({ offers = [], criteria = [] }) {
                 <td className="px-5 py-4">
                   <StatusBadge status={offer.status} />
                 </td>
-                {criteria.map((c) => {
-                  const score = offer.scores?.find(
-                    (s) => s.criteria_id === c.id,
+                {(() => {
+                  const scoresMap = new Map(
+                    (offer.scores || []).map((s) => [s.criteria_id, s]),
                   );
-                  return (
-                    <td
-                      key={c.id}
-                      className="px-4 py-4 text-right text-slate-600"
-                    >
-                      {score ? Number(score.score).toFixed(1) : "—"}
-                    </td>
-                  );
-                })}
+                  return criteria.map((c) => {
+                    const score = scoresMap.get(c.id);
+                    return (
+                      <td
+                        key={c.id}
+                        className="px-4 py-4 text-right text-slate-600"
+                      >
+                        {score ? Number(score.score).toFixed(1) : "—"}
+                      </td>
+                    );
+                  });
+                })()}
               </tr>
             ))}
           </tbody>

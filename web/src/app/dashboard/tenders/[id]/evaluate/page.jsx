@@ -223,18 +223,21 @@ export default function EvaluatePage({ params }) {
 
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
-              {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
-                return (
-                  <div
-                    key={c.id}
-                    className="border border-slate-100 rounded-lg p-4"
-                  >
+              {(() => {
+                const currentSelectedOffer = offers.find((o) => o.id === selectedOffer);
+                const currentEvaluatorScoresMap = new Map(
+                  (currentSelectedOffer?.scores || [])
+                    .filter((s) => s.evaluator_id === user?.id)
+                    .map((s) => [s.criteria_id, s])
+                );
+
+                return criteria.map((c) => {
+                  const existingScore = currentEvaluatorScoresMap.get(c.id);
+                  return (
+                    <div
+                      key={c.id}
+                      className="border border-slate-100 rounded-lg p-4"
+                    >
                     <div className="flex items-center justify-between mb-3">
                       <div>
                         <span className="font-medium text-slate-800">
@@ -284,7 +287,8 @@ export default function EvaluatePage({ params }) {
                     )}
                   </div>
                 );
-              })}
+                });
+              })()}
 
               {submitError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">

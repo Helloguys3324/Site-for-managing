@@ -82,12 +82,16 @@ export default function ScoringForm({
         </select>
       </div>
 
-      {selectedOfferId && criteria.length > 0 && (
+      {selectedOfferId && criteria.length > 0 && (() => {
+        const scoresMap = new Map(
+          selectedOffer?.scores
+            ?.filter((s) => s.evaluator_id === currentUserId)
+            ?.map((s) => [s.criteria_id, s]) || []
+        );
+        return (
         <div className="space-y-4">
           {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
-            );
+            const existing = scoresMap.get(c.id);
             const val = scores[c.id] ?? existing?.score ?? "";
             const pct =
               val !== ""
@@ -171,7 +175,8 @@ export default function ScoringForm({
             Submit Scores for this Offer
           </Button>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

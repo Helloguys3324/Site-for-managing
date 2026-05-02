@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoresBatchWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
 
 import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
@@ -60,27 +60,39 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    const validPriceOffers = offers.filter((o) => parseFloat(o.total_price) > 0);
+    const prices = validPriceOffers.map((o) => parseFloat(o.total_price));
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
+        .map((i) => validPriceOffers[i]?.id)
         .filter(Boolean),
     );
 
+    // Pre-group scores by offer_id
+    const scoresByOffer = new Map();
+    for (const score of scores) {
+        if (!scoresByOffer.has(score.offer_id)) {
+            scoresByOffer.set(score.offer_id, []);
+        }
+        scoresByOffer.get(score.offer_id).push(score);
+    }
+
+    const allOfferScores = offers.map(offer => scoresByOffer.get(offer.id) || []);
+    const allTotalScores = await calculateWsmScoresBatchWasm(allOfferScores);
+
     // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    const evaluated = offers.map((offer, index) => {
+      const offerScores = allOfferScores[index];
+      const total_score = offerScores.length ? allTotalScores[index] : null;
+
       return {
         ...offer,
         scores: offerScores,
         total_score,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

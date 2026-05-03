@@ -1,0 +1,7 @@
+
+ RUN  v3.2.4 /app/web
+
+No test files found, exiting with code 1
+
+include: src/**/*.{test,spec}.{js,ts,jsx,tsx}, ../../shared/**/*.{test,spec}.{js,ts,jsx,tsx}
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*

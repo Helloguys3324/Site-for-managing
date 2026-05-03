@@ -1,0 +1,2 @@
+$ react-router typegen && tsc --noEmit
+src/__create/design-mode.ts(56,37): error TS7006: Parameter 'resolved' implicitly has an 'any' type.

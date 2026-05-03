@@ -1,0 +1,2 @@
+polyfills/web/alerts.web.tsx(442,39): error TS1005: ':' expected.
+error: "tsc" exited with code 2

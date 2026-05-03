@@ -1,0 +1,39 @@
+__create/DeviceErrorBoundary.ios.tsx(1,49): error TS7016: Could not find a declaration file for module '@anythingai/app/utils'. '/app/mobile/node_modules/@anythingai/app/build/utils/index.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/anythingai__app` if it exists or add a new declaration (.d.ts) file containing `declare module '@anythingai/app/utils';`
+__create/DeviceErrorBoundary.tsx(64,43): error TS18046: 'serialized' is of type 'unknown'.
+polyfills/web/alerts.web.tsx(299,12): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: TextInputProps): TextInput', gave the following error.
+    Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle | Falsy | RegisteredStyle<TextStyle> | RecursiveArray<TextStyle | Falsy | RegisteredStyle<TextStyle>> | readonly (TextStyle | ... 1 more ... | RegisteredStyle<...>)[]'.
+      Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle'.
+        Types of property 'outlineStyle' are incompatible.
+          Type '"none"' is not assignable to type '"solid" | "dotted" | "dashed" | undefined'.
+  Overload 2 of 2, '(props: TextInputProps, context: any): TextInput', gave the following error.
+    Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle | Falsy | RegisteredStyle<TextStyle> | RecursiveArray<TextStyle | Falsy | RegisteredStyle<TextStyle>> | readonly (TextStyle | ... 1 more ... | RegisteredStyle<...>)[]'.
+      Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle'.
+        Types of property 'outlineStyle' are incompatible.
+          Type '"none"' is not assignable to type '"solid" | "dotted" | "dashed" | undefined'.
+polyfills/web/alerts.web.tsx(326,11): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(props: TextInputProps): TextInput', gave the following error.
+    Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle | Falsy | RegisteredStyle<TextStyle> | RecursiveArray<TextStyle | Falsy | RegisteredStyle<TextStyle>> | readonly (TextStyle | ... 1 more ... | RegisteredStyle<...>)[]'.
+      Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle'.
+        Types of property 'outlineStyle' are incompatible.
+          Type '"none"' is not assignable to type '"solid" | "dotted" | "dashed" | undefined'.
+  Overload 2 of 2, '(props: TextInputProps, context: any): TextInput', gave the following error.
+    Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle | Falsy | RegisteredStyle<TextStyle> | RecursiveArray<TextStyle | Falsy | RegisteredStyle<TextStyle>> | readonly (TextStyle | ... 1 more ... | RegisteredStyle<...>)[]'.
+      Type '{ borderWidth: number; borderColor: string; borderRadius: number; paddingHorizontal: number; paddingVertical: number; marginTop: number; marginBottom: number; marginHorizontal: number; fontSize: number; outlineStyle: "none"; }' is not assignable to type 'TextStyle'.
+        Types of property 'outlineStyle' are incompatible.
+          Type '"none"' is not assignable to type '"solid" | "dotted" | "dashed" | undefined'.
+polyfills/web/alerts.web.tsx(433,2): error TS2578: Unused '@ts-expect-error' directive.
+polyfills/web/alerts.web.tsx(442,4): error TS2345: Argument of type '{ container: { flex: number; justifyContent: "center"; alignItems: "center"; backgroundColor: string; }; content: { backdropFilter: string; borderRadius: number; width: number; }; contentContainer: { ...; }; ... 10 more ...; buttonRightBorder: { ...; }; }' is not assignable to parameter of type '{ container: { flex: number; justifyContent: "center"; alignItems: "center"; backgroundColor: string; }; content: { backdropFilter: string; borderRadius: number; width: number; }; contentContainer: { ...; }; ... 10 more ...; buttonRightBorder: { ...; }; } & NamedStyles<...>'.
+  Property 'content' is incompatible with index signature.
+    Object literal may only specify known properties, and 'backdropFilter' does not exist in type 'ViewStyle | TextStyle | ImageStyle'.
+polyfills/web/notifications.web.tsx(107,5): error TS2322: Type 'Timeout' is not assignable to type 'number'.
+polyfills/web/refreshControl.web.tsx(1,32): error TS7016: Could not find a declaration file for module 'react-native-web-refresh-control'. '/app/mobile/node_modules/react-native-web-refresh-control/src/index.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/react-native-web-refresh-control` if it exists or add a new declaration (.d.ts) file containing `declare module 'react-native-web-refresh-control';`
+polyfills/web/statusBar.web.tsx(49,27): error TS2322: Type '{ animated?: boolean | undefined; hidden?: boolean | undefined; hideTransitionAnimation?: StatusBarAnimation | undefined; networkActivityIndicatorVisible?: boolean | undefined; backgroundColor?: string | undefined; translucent?: boolean | undefined; ref: ForwardedRef<...>; style: StatusBarStyle; }' is not assignable to type 'IntrinsicAttributes & StatusBarProps'.
+  Property 'ref' does not exist on type 'IntrinsicAttributes & StatusBarProps'.
+src/__create/anything-menu.ios.tsx(3,35): error TS7016: Could not find a declaration file for module '@anythingai/app/screens/launcher-menu'. '/app/mobile/node_modules/@anythingai/app/build/screens/launcher-menu/index.mjs' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/anythingai__app` if it exists or add a new declaration (.d.ts) file containing `declare module '@anythingai/app/screens/launcher-menu';`
+src/__create/fetch.ts(13,18): error TS2339: Property 'url' does not exist on type 'URL | Request'.
+  Property 'url' does not exist on type 'URL'.
+error: "tsc" exited with code 2

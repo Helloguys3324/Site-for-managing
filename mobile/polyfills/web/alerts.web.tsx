@@ -430,8 +430,7 @@ export const AlertModal = () => {
 };
 
 const styling = (userInterfaceStyle: string) =>
-	// @ts-expect-error - outlineStyle is for web only
-	StyleSheet.create({
+		StyleSheet.create({
 		container: {
 			flex: 1,
 			justifyContent: 'center',
@@ -439,6 +438,7 @@ const styling = (userInterfaceStyle: string) =>
 			backgroundColor: 'rgba(0,0,0,0.2)',
 		},
 		content: {
+			/* @ts-ignore */
 			backdropFilter: 'blur(20px)',
 			borderRadius: 12,
 			width: 244,
@@ -475,7 +475,7 @@ const styling = (userInterfaceStyle: string) =>
 			marginBottom: -8,
 			marginHorizontal: 12,
 			fontSize: 12,
-			outlineStyle: 'none',
+			outline: 'none' as any,
 		},
 		textInputTop: {
 			borderTopLeftRadius: 8,

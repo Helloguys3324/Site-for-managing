@@ -1,0 +1,10 @@
+__create/DeviceErrorBoundary.tsx(64,43): error TS18046: 'serialized' is of type 'unknown'.
+index.tsx(1,31): error TS7016: Could not find a declaration file for module 'react-native/Libraries/Core/ExceptionsManager'. '/app/mobile/node_modules/react-native/Libraries/Core/ExceptionsManager.js' implicitly has an 'any' type.
+  If the 'react-native' package actually exposes this module, consider sending a pull request to amend 'https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-native'
+index.tsx(4,40): error TS7006: Parameter 'error' implicitly has an 'any' type.
+index.tsx(4,47): error TS7006: Parameter 'isFatal' implicitly has an 'any' type.
+polyfills/web/statusBar.web.tsx(49,27): error TS2322: Type '{ animated?: boolean | undefined; hidden?: boolean | undefined; hideTransitionAnimation?: StatusBarAnimation | undefined; networkActivityIndicatorVisible?: boolean | undefined; backgroundColor?: string | undefined; translucent?: boolean | undefined; ref: ForwardedRef<...>; style: StatusBarStyle; }' is not assignable to type 'IntrinsicAttributes & StatusBarProps'.
+  Property 'ref' does not exist on type 'IntrinsicAttributes & StatusBarProps'.
+src/__create/fetch.ts(13,18): error TS2339: Property 'url' does not exist on type 'URL | Request'.
+  Property 'url' does not exist on type 'URL'.
+error: "tsc" exited with code 2

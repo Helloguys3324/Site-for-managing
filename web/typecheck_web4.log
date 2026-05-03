@@ -1,0 +1,4 @@
+$ react-router typegen && tsc --noEmit
+src/__create/design-mode.ts(56,37): error TS7006: Parameter 'resolved' implicitly has an 'any' type.
+src/__create/fetch.ts(15,29): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type 'Console & Record<"level", unknown>'.
+  No index signature with a parameter of type 'string' was found on type 'Console & Record<"level", unknown>'.

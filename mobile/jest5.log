@@ -1,0 +1,375 @@
+PASS __create/testflight-logger.test.ts
+  ● Console
+
+    console.log
+      test message
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.error
+      bad thing
+
+      94 |           // Silent
+      95 |         }
+    > 96 |         this.originalConsole[level]?.(...args);
+         |         ^
+      97 |       };
+      98 |     }
+      99 |   }
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+      at console.apply (__create/testflight-logger.ts:96:9)
+      at console.apply (__create/testflight-logger.ts:96:9)
+      at console.apply (__create/testflight-logger.ts:96:9)
+      at Object.error (__create/testflight-logger.test.ts:121:13)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+    console.log
+      count: { x: 1 }
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 1
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 0
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 1
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 2
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 3
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 4
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 5
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 6
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 7
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 8
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 9
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 10
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 11
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 12
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 13
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 14
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 15
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 16
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 17
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 18
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 19
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 20
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 21
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 22
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 23
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 24
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 25
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 26
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 27
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 28
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 29
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 30
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 31
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 32
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 33
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 34
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 35
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 36
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 37
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 38
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 39
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 40
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 41
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 42
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 43
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 44
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 45
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 46
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 47
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 48
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      entry 49
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      will fail
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 0
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 1
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 2
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 3
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 4
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 5
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 6
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 7
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 8
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+    console.log
+      new 9
+
+      at console.apply (__create/testflight-logger.ts:96:9)
+
+PASS __create/report-error-to-remote.test.js
+  ● Console
+
+    console.debug
+      reportErrorToRemote: Missing environment variables for logging endpoint, project group ID, or API key. Error: test error
+          at Object.<anonymous> (/app/mobile/__create/report-error-to-remote.test.js:87:14)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (/app/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+          at _next (/app/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+          at /app/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (/app/mobile/node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+          at Promise.then.completed (/app/mobile/node_modules/jest-circus/build/utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (/app/mobile/node_modules/jest-circus/build/utils.js:231:10)
+          at _callCircusTest (/app/mobile/node_modules/jest-circus/build/run.js:316:40)
+          at _runTest (/app/mobile/node_modules/jest-circus/build/run.js:252:3)
+          at _runTestsForDescribeBlock (/app/mobile/node_modules/jest-circus/build/run.js:126:9)
+          at _runTestsForDescribeBlock (/app/mobile/node_modules/jest-circus/build/run.js:121:9)
+          at run (/app/mobile/node_modules/jest-circus/build/run.js:71:3)
+          at runAndTransformResultsToJestFormat (/app/mobile/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+          at jestAdapter (/app/mobile/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+          at runTestInternal (/app/mobile/node_modules/jest-runner/build/runTest.js:367:16)
+          at runTest (/app/mobile/node_modules/jest-runner/build/runTest.js:444:34)
+
+      at debug (__create/report-error-to-remote.js:38:13)
+
+
+Test Suites: 2 passed, 2 total
+Tests:       20 passed, 20 total
+Snapshots:   0 total
+Time:        0.938 s, estimated 1 s
+Ran all test suites.

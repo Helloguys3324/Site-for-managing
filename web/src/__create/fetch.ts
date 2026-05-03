@@ -12,7 +12,11 @@ const safeStringify = (value: unknown) =>
 const postToParent = (level: string, text: string, extra: unknown) => {
   try {
     if (isBackend() || !window.parent || window.parent === window) {
-      ('level' in console ? console[level] : console.log)(text, extra);
+      if ('level' in console) {
+        (console as any)[level](text, extra);
+      } else {
+        console.log(text, extra);
+      }
       return;
     }
     window.parent.postMessage(
@@ -34,7 +38,8 @@ const getUrlFromArgs = (...args: Parameters<typeof originalFetch>): string => {
   const [input] = args;
   if (typeof input === 'string') return input;
   if (input instanceof Request) return input.url;
-  return `${input.protocol}//${input.host}${input.pathname}`;
+  if (input instanceof URL) return input.toString();
+  return '';
 };
 
 const isFirstPartyURL = (url: string) => {

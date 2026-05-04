@@ -20,6 +20,8 @@ if (!process.env.DATABASE_URL) {
   try {
     const CreateAuth = (await import("@auth/create")).default;
     const Credentials = (await import("@auth/core/providers/credentials")).default;
+    const Google = (await import("@auth/core/providers/google")).default;
+    const Apple = (await import("@auth/core/providers/apple")).default;
     const { CredentialsSignin } = await import("@auth/core/errors");
     const { Pool } = await import("@neondatabase/serverless");
     const { hash, verify } = await import("argon2");
@@ -83,6 +85,14 @@ if (!process.env.DATABASE_URL) {
     const adapter = Adapter(pool);
     const result = CreateAuth({
       providers: [
+        Google({
+          clientId: process.env.GOOGLE_ID,
+          clientSecret: process.env.GOOGLE_SECRET,
+        }),
+        Apple({
+          clientId: process.env.APPLE_ID,
+          clientSecret: process.env.APPLE_SECRET,
+        }),
         Credentials({ id: 'credentials-signin', name: 'Sign in', credentials: { email: { label: 'Email', type: 'email' }, password: { label: 'Password', type: 'password' } },
           authorize: async ({ email, password }) => {
             if (!email || !password || typeof email !== 'string' || typeof password !== 'string') return null;

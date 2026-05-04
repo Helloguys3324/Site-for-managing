@@ -15,7 +15,21 @@ function DashboardLayout({ children }) {
     const handler = (e) => setSidebarOpen(e.matches);
     handler(mq); // initial
     mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    
+    // Handle bfcache back button after logout
+    const handlePageShow = (e) => {
+      if (e.persisted || localStorage.getItem("mock_logged_out") === "true") {
+        if (!localStorage.getItem("procurenet_session") && localStorage.getItem("mock_logged_out") === "true") {
+           window.location.replace("/account/signin");
+        }
+      }
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    
+    return () => {
+      mq.removeEventListener("change", handler);
+      window.removeEventListener("pageshow", handlePageShow);
+    };
   }, []);
 
   // Close mobile sidebar on navigation
@@ -43,10 +57,18 @@ function DashboardLayout({ children }) {
     );
   }
 
+  // Redirect to login if unauthenticated
+  if (!user) {
+    if (typeof window !== "undefined") {
+      window.location.replace("/account/signin");
+    }
+    return null;
+  }
+
   // Redirect to onboarding if not complete
   if (user && (!user.role || !user.org_id)) {
     if (typeof window !== "undefined") {
-      window.location.href = "/onboarding";
+      window.location.replace("/onboarding");
     }
     return null;
   }
@@ -54,10 +76,12 @@ function DashboardLayout({ children }) {
   return (
     <div className="min-h-screen bg-[var(--surface-bg)]">
       {/* Sidebar */}
-      <Sidebar
-        isOpen={sidebarOpen}
-        onToggle={() => setSidebarOpen((v) => !v)}
-      />
+      <div className="print:hidden">
+        <Sidebar
+          isOpen={sidebarOpen}
+          onToggle={() => setSidebarOpen((v) => !v)}
+        />
+      </div>
 
       {/* Main content area */}
       <div
@@ -66,7 +90,9 @@ function DashboardLayout({ children }) {
         }`}
       >
         {/* Header — notification bell + user menu */}
-        <Header onMenuClick={() => setSidebarOpen((v) => !v)} />
+        <div className="print:hidden">
+          <Header onMenuClick={() => setSidebarOpen((v) => !v)} />
+        </div>
 
         {/* Page content */}
         <main className="p-4 sm:p-6 max-w-7xl mx-auto animate-fade-in">

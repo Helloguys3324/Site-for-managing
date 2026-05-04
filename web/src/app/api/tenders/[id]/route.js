@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
+import { notifyUsers } from "@/app/api/utils/notifications";
 
 const VALID_TRANSITIONS = {
   draft: ["published", "cancelled"],
@@ -127,6 +128,39 @@ export async function PATCH(request, { params }) {
         VALUES (${session.user.id}, 'TENDER_STATUS_CHANGE', 'tender', ${params.id},
           ${JSON.stringify({ status: tender.status })}, ${JSON.stringify({ status: newStatus })})
       `;
+
+      // Trigger notifications based on new status
+      try {
+        if (newStatus === "published") {
+          const bidders = await sql`SELECT id FROM auth_users WHERE role = 'bidder'`;
+          const bidderIds = bidders.map((b) => b.id);
+          await notifyUsers(
+            bidderIds,
+            "New Tender Published",
+            `A new tender "${tender.title}" has been published. Check it out and submit your offers before the deadline.`,
+            "tender",
+            params.id
+          );
+        } else if (newStatus === "awarded") {
+          const bidders = await sql`
+            SELECT DISTINCT a.id 
+            FROM auth_users a 
+            JOIN offers o ON a.org_id = o.bidder_org_id 
+            WHERE o.tender_id = ${params.id} AND o.status != 'draft'
+          `;
+          const bidderIds = bidders.map((b) => b.id);
+          await notifyUsers(
+            bidderIds,
+            "Tender Awarded",
+            `The tender "${tender.title}" has been awarded. Thank you for your participation.`,
+            "tender",
+            params.id
+          );
+        }
+      } catch (notifErr) {
+        console.error("Failed to send notifications:", notifErr);
+      }
+
       return Response.json(updated[0]);
     }
 

@@ -3,6 +3,7 @@ import useAuth from "@/utils/useAuth";
 function LogoutPage() {
   const { signOut } = useAuth();
   const handleSignOut = async () => {
+    localStorage.setItem("mock_logged_out", "true");
     await signOut({
       callbackUrl: "/account/signin",
       redirect: true,

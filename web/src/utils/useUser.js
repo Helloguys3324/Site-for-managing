@@ -26,6 +26,9 @@ const useUser = () => {
 
   // Demo Mode override
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+    if (localStorage.getItem("mock_logged_out") === "true") {
+      return { user: null, data: null, loading: false, refetch: () => {} };
+    }
     const demoUser = { id: "demo-1", name: "ProcureNet Admin", email: "admin@procurenet.eu", role: "admin", org_id: "org-1", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin" };
     return { user: demoUser, data: demoUser, loading: false, refetch: () => {} };
   }

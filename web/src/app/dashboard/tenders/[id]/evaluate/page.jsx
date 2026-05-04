@@ -8,6 +8,7 @@ import {
   Star,
   Trophy,
   TrendingDown,
+  Printer,
 } from "lucide-react";
 
 const formatCurrency = (v) =>
@@ -97,7 +98,7 @@ export default function EvaluatePage({ params }) {
         >
           <ArrowLeft size={20} className="text-slate-600" />
         </a>
-        <div>
+        <div className="flex-1">
           <h1 className="text-2xl font-bold text-slate-900">
             Evaluation & Ranking
           </h1>
@@ -105,6 +106,12 @@ export default function EvaluatePage({ params }) {
             {tender?.reference_number} · {tender?.title}
           </p>
         </div>
+        <button
+          onClick={() => window.print()}
+          className="print:hidden btn-secondary bg-white hover:bg-slate-50 text-slate-700 shadow-sm border border-slate-200"
+        >
+          <Printer size={18} /> Print Protocol
+        </button>
       </div>
 
       {anomalyCount > 0 && (
@@ -191,7 +198,7 @@ export default function EvaluatePage({ params }) {
 
       {/* Scoring Interface */}
       {canEvaluate && offers.length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-5">
+        <div className="print:hidden bg-white border border-slate-200 rounded-xl shadow-sm p-5 space-y-5">
           <div className="flex items-center gap-2">
             <Star size={18} className="text-blue-500" />
             <h2 className="font-semibold text-slate-900">Score an Offer</h2>
@@ -378,6 +385,30 @@ export default function EvaluatePage({ params }) {
             </tbody>
           </table>
         )}
+      </div>
+
+      {/* Print-only Signature Block */}
+      <div className="hidden print:block mt-16 space-y-12">
+        <div className="text-center mb-12">
+          <h3 className="text-lg font-bold text-slate-900 uppercase">Evaluation Committee Protocol</h3>
+          <p className="text-sm text-slate-600 mt-2">
+            This document confirms the final ranking and evaluation scores for the tender 
+            <strong className="text-slate-900"> {tender?.reference_number}</strong>.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-16 mt-20">
+          <div className="border-t border-slate-800 pt-2 text-center">
+            <div className="font-bold text-slate-900">Procurement Officer</div>
+            <div className="text-xs text-slate-500 mt-1">Signature & Date</div>
+          </div>
+          <div className="border-t border-slate-800 pt-2 text-center">
+            <div className="font-bold text-slate-900">Committee Chair</div>
+            <div className="text-xs text-slate-500 mt-1">Signature & Date</div>
+          </div>
+        </div>
+        <div className="text-center text-[10px] text-slate-400 mt-12">
+          Generated automatically by ProcureNet System on {new Date().toLocaleDateString('en-GB')}
+        </div>
       </div>
     </div>
   );

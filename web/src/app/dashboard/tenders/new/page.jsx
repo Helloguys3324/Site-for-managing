@@ -152,26 +152,38 @@ export default function NewTenderWizardPage() {
       // 2. Add lots in parallel
       if (lots.length > 0) {
         await Promise.all(
-          lots.map((lot) =>
-            fetch(`/api/tenders/${tender.id}/lots`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(lot),
-            }),
-          ),
+          lots.map(async (lot) => {
+            try {
+              const res = await fetch(`/api/tenders/${tender.id}/lots`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(lot),
+              });
+              if (!res.ok) throw new Error("Server rejected lot creation");
+            } catch (err) {
+              console.error("Failed to add lot:", err);
+              throw new Error("Some lots failed to create. Please review your tender.");
+            }
+          })
         );
       }
 
       // 3. Add criteria in parallel
       if (criteria.length > 0) {
         await Promise.all(
-          criteria.map((c) =>
-            fetch(`/api/tenders/${tender.id}/criteria`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(c),
-            }),
-          ),
+          criteria.map(async (c) => {
+            try {
+              const res = await fetch(`/api/tenders/${tender.id}/criteria`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(c),
+              });
+              if (!res.ok) throw new Error("Server rejected criteria creation");
+            } catch (err) {
+              console.error("Failed to add criteria:", err);
+              throw new Error("Some criteria failed to create. Please review your tender.");
+            }
+          })
         );
       }
 

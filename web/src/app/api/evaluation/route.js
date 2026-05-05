@@ -1,8 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
-
-import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoreBatchWasm, detectAbnormallyLowWasm, rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
 // Fisher-Yates shuffle seeded by evaluator_id — blind evaluation protocol (§5.4)
 // Deterministic per evaluator: same evaluator always sees same shuffled order
@@ -42,45 +40,63 @@ export async function GET(request) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const criteria =
-      await sql`SELECT * FROM evaluation_criteria WHERE tender_id = ${tender_id} ORDER BY created_at`;
-    const offers = await sql`
-      SELECT o.*, org.name as bidder_org_name
-      FROM offers o
-      JOIN organizations org ON o.bidder_org_id = org.id
-      WHERE o.tender_id = ${tender_id} AND o.status NOT IN ('draft','withdrawn')
-      ORDER BY o.submitted_at
-    `;
-    const scores = await sql`
-      SELECT es.*, ec.title as criteria_title, ec.weight, ec.max_score, au.email as evaluator_email
-      FROM evaluation_scores es
-      JOIN evaluation_criteria ec ON es.criteria_id = ec.id
-      JOIN auth_users au ON es.evaluator_id = au.id
-      WHERE ec.tender_id = ${tender_id}
-    `;
+    const [criteria, offers, scores] = await Promise.all([
+      sql`SELECT * FROM evaluation_criteria WHERE tender_id = ${tender_id} ORDER BY created_at`,
+      sql`
+        SELECT o.*, org.name as bidder_org_name
+        FROM offers o
+        JOIN organizations org ON o.bidder_org_id = org.id
+        WHERE o.tender_id = ${tender_id} AND o.status NOT IN ('draft','withdrawn')
+        ORDER BY o.submitted_at
+      `,
+      sql`
+        SELECT es.*, ec.title as criteria_title, ec.weight, ec.max_score, au.email as evaluator_email
+        FROM evaluation_scores es
+        JOIN evaluation_criteria ec ON es.criteria_id = ec.id
+        JOIN auth_users au ON es.evaluator_id = au.id
+        WHERE ec.tender_id = ${tender_id}
+      `
+    ]);
 
-    // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    // Pre-calculate prices array and map valid price indices to offer IDs
+    const validPriceOffers = [];
+    const prices = [];
+    for (let i = 0; i < offers.length; i++) {
+        const price = parseFloat(offers[i].total_price);
+        if (price > 0) {
+            prices.push(price);
+            validPriceOffers.push(offers[i].id);
+        }
+    }
+
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
-    const anomalousOfferIds = new Set(
-      anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
-        .filter(Boolean),
-    );
+    const anomalousOfferIds = new Set();
+    for (let i = 0; i < anomalyIndices.length; i++) {
+        anomalousOfferIds.add(validPriceOffers[anomalyIndices[i]]);
+    }
 
-    // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    // Prepare scores by offer_id Map for O(1) lookup
+    const scoresByOffer = new Map();
+    for (let i = 0; i < scores.length; i++) {
+      const score = scores[i];
+      if (!scoresByOffer.has(score.offer_id)) {
+        scoresByOffer.set(score.offer_id, []);
+      }
+      scoresByOffer.get(score.offer_id).push(score);
+    }
+
+    // Compute WSM per offer in batch
+    const offersScoresToBatch = offers.map(o => scoresByOffer.get(o.id) || []);
+    const batchTotalScores = await calculateWsmScoreBatchWasm(offersScoresToBatch);
+
+    const evaluated = offers.map((offer, index) => {
       return {
         ...offer,
-        scores: offerScores,
-        total_score,
+        scores: offersScoresToBatch[index],
+        total_score: batchTotalScores[index],
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

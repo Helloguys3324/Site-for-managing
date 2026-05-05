@@ -69,8 +69,16 @@ export async function GET(request) {
     );
 
     // Compute WSM per offer
+    const scoresByOffer = new Map();
+    for (const s of scores) {
+      if (!scoresByOffer.has(s.offer_id)) {
+        scoresByOffer.set(s.offer_id, []);
+      }
+      scoresByOffer.get(s.offer_id).push(s);
+    }
+
     const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
+      const offerScores = scoresByOffer.get(offer.id) || [];
       const total_score = offerScores.length
         ? await calculateWsmScoreWasm(offerScores)
         : null;

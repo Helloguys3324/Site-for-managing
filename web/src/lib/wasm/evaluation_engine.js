@@ -49,6 +49,68 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(offersScores) {
+  const instance = await loadWasm();
+  const numOffers = offersScores.length;
+  if (numOffers === 0) return [];
+
+  const allScores = [];
+  const allMaxScores = [];
+  const allWeights = [];
+  const lengths = new Float64Array(numOffers);
+
+  for (let i = 0; i < numOffers; i++) {
+    const scoresData = offersScores[i];
+    lengths[i] = scoresData.length;
+    for (const s of scoresData) {
+      allScores.push(parseFloat(s.score));
+      allMaxScores.push(parseFloat(s.max_score));
+      allWeights.push(parseFloat(s.weight));
+    }
+  }
+
+  const totalLen = allScores.length;
+
+  const scoresArray = new Float64Array(allScores);
+  const maxScoresArray = new Float64Array(allMaxScores);
+  const weightsArray = new Float64Array(allWeights);
+
+  const scoresPtr = instance.alloc(totalLen);
+  const maxScoresPtr = instance.alloc(totalLen);
+  const weightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memory = new Float64Array(instance.memory.buffer);
+
+  memory.set(scoresArray, scoresPtr / 8);
+  memory.set(maxScoresArray, maxScoresPtr / 8);
+  memory.set(weightsArray, weightsPtr / 8);
+  memory.set(lengths, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const result = new Array(numOffers);
+  for (let i = 0; i < numOffers; i++) {
+    result[i] = memory[(outScoresPtr / 8) + i];
+  }
+
+  instance.dealloc(scoresPtr, totalLen);
+  instance.dealloc(maxScoresPtr, totalLen);
+  instance.dealloc(weightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return result;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

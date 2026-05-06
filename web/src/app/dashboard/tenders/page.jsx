@@ -5,6 +5,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { formatCurrency, formatDate, formatRelativeTime, daysUntil, humanize } from "@/lib/utils";
 import { TENDER_STATUSES, STATUS_BADGE_CLASSES, MANAGER_ROLES } from "@/lib/constants";
 import { getNextStatuses } from "@/lib/workflow";
+import { motion } from "motion/react";
 import {
   Search,
   Filter,
@@ -131,7 +132,12 @@ function TendersPage() {
           ))}
         </div>
       ) : tenders.length === 0 ? (
-        <div className="empty-state animate-scale-in">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: "spring", stiffness: 300, damping: 24 }}
+          className="empty-state"
+        >
           <Gavel className="empty-state-icon" size={48} />
           <p className="empty-state-title">No tenders found</p>
           <p className="empty-state-desc">
@@ -139,19 +145,36 @@ function TendersPage() {
               ? "Adjust your filters or search terms to find what you're looking for."
               : "No tenders have been created yet."}
           </p>
-        </div>
+        </motion.div>
       ) : (
-        <div className="space-y-3 stagger">
+        <motion.div
+          initial="hidden"
+          animate="show"
+          variants={{
+            hidden: { opacity: 0 },
+            show: {
+              opacity: 1,
+              transition: { staggerChildren: 0.05 },
+            },
+          }}
+          className="space-y-3"
+        >
           {tenders.map((tender) => {
             const days = daysUntil(tender.submission_deadline);
             const deadlineUrgent = days !== null && days >= 0 && days <= 3;
             const deadlinePassed = days !== null && days < 0;
 
             return (
-              <a
+              <motion.a
+                variants={{
+                  hidden: { opacity: 0, y: 15 },
+                  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+                }}
+                whileHover={{ y: -2, scale: 1.005 }}
+                whileTap={{ scale: 0.995 }}
                 key={tender.id}
                 href={`/dashboard/tenders/${tender.id}`}
-                className="card-interactive block animate-slide-up"
+                className="card-interactive block border-transparent shadow-sm hover:shadow-md transition-shadow"
               >
                 <div className="p-5">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -214,10 +237,10 @@ function TendersPage() {
                     </div>
                   </div>
                 </div>
-              </a>
+              </motion.a>
             );
           })}
-        </div>
+        </motion.div>
       )}
     </div>
   );

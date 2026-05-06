@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router";
 import useUser from "@/utils/useUser";
+import { motion } from "motion/react";
 import {
   LayoutDashboard,
   FileText,
@@ -144,12 +145,19 @@ export default function Sidebar({ isOpen, onToggle }) {
                 key={item.name}
                 href={item.href}
                 title={!isOpen ? item.name : undefined}
-                className={`nav-link ${isActive ? "active" : ""} ${
+                className={`nav-link relative ${isActive ? "text-blue-700 font-medium" : "text-slate-600 hover:text-slate-900"} ${
                   !isOpen ? "justify-center px-0" : ""
                 }`}
               >
-                <item.icon size={20} className="shrink-0" />
-                {isOpen && <span>{item.name}</span>}
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebar-active-indicator"
+                    className="absolute inset-0 bg-blue-50 rounded-lg z-0"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <item.icon size={20} className={`shrink-0 z-10 ${isActive ? "text-blue-600" : ""}`} />
+                {isOpen && <span className="z-10">{item.name}</span>}
               </a>
             );
           })}

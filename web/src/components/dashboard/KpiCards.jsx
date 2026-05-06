@@ -1,6 +1,7 @@
 "use client";
 import { Gavel, TrendingUp, Inbox, FileSignature } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
+import { motion } from "motion/react";
 
 /**
  * KpiCards — KPI summary grid for the dashboard.
@@ -60,13 +61,16 @@ export default function KpiCards({ stats, isLoading, userRole }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {kpis.map((kpi) => (
-        <a
+        <motion.a
           key={kpi.label}
           href={kpi.href}
-          className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-all group"
+          whileHover={{ y: -4, scale: 1.01 }}
+          whileTap={{ scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:border-blue-300 hover:shadow-md transition-colors group block"
         >
           <div className="flex items-center justify-between mb-4">
-            <div className={`p-2.5 rounded-xl ${kpi.bg}`}>
+            <div className={`p-2.5 rounded-xl ${kpi.bg} group-hover:scale-110 transition-transform duration-300`}>
               <kpi.icon size={20} className={kpi.color} />
             </div>
           </div>
@@ -75,7 +79,7 @@ export default function KpiCards({ stats, isLoading, userRole }) {
           </div>
           <div className="text-sm text-slate-600 mt-1">{kpi.label}</div>
           <div className="text-xs text-slate-400 mt-0.5">{kpi.sub}</div>
-        </a>
+        </motion.a>
       ))}
     </div>
   );

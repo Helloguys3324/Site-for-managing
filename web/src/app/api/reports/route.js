@@ -77,8 +77,8 @@ export async function GET(request) {
       const timelineData = await sql`
         SELECT
           DATE_TRUNC('month', created_at) as month,
-          COUNT(*) FILTER (WHERE TRUE) as tenders_created,
-          COUNT(*) FILTER (WHERE status IN ('awarded','completed')) as tenders_awarded
+          COUNT(CASE WHEN TRUE THEN 1 END) as tenders_created,
+          COUNT(CASE WHEN status IN ('awarded','completed') THEN 1 END) as tenders_awarded
         FROM tenders
         WHERE EXTRACT(year FROM created_at) = ${year}
         GROUP BY DATE_TRUNC('month', created_at)

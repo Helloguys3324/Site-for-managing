@@ -49,6 +49,73 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(offersScores) {
+  const instance = await loadWasm();
+  const numOffers = offersScores.length;
+  if (numOffers === 0) return [];
+
+  let totalLen = 0;
+  for (let i = 0; i < numOffers; i++) {
+    totalLen += offersScores[i].length;
+  }
+
+  const flatScoresArray = new Float64Array(totalLen);
+  const flatMaxScoresArray = new Float64Array(totalLen);
+  const flatWeightsArray = new Float64Array(totalLen);
+  const lengthsArray = new Float64Array(numOffers);
+
+  let offset = 0;
+  for (let i = 0; i < numOffers; i++) {
+    const scores = offersScores[i];
+    const len = scores.length;
+    lengthsArray[i] = len;
+
+    for (let j = 0; j < len; j++) {
+      flatScoresArray[offset + j] = parseFloat(scores[j].score);
+      flatMaxScoresArray[offset + j] = parseFloat(scores[j].max_score);
+      flatWeightsArray[offset + j] = parseFloat(scores[j].weight);
+    }
+    offset += len;
+  }
+
+  // The WASM allocator function signature expects the number of elements.
+  // Rust's Vec::<f64>::with_capacity(size) will allocate size * 8 bytes internally.
+  const flatScoresPtr = instance.alloc(totalLen);
+  const flatMaxScoresPtr = instance.alloc(totalLen);
+  const flatWeightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memory = new Float64Array(instance.memory.buffer);
+
+  memory.set(flatScoresArray, flatScoresPtr / 8);
+  memory.set(flatMaxScoresArray, flatMaxScoresPtr / 8);
+  memory.set(flatWeightsArray, flatWeightsPtr / 8);
+  memory.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    flatScoresPtr,
+    flatMaxScoresPtr,
+    flatWeightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const resultScores = [];
+  for (let i = 0; i < numOffers; i++) {
+    resultScores.push(memory[(outScoresPtr / 8) + i]);
+  }
+
+  instance.dealloc(flatScoresPtr, totalLen);
+  instance.dealloc(flatMaxScoresPtr, totalLen);
+  instance.dealloc(flatWeightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return resultScores;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

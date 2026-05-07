@@ -9,8 +9,8 @@ const getURLFromArgs = (...args: Parameters<typeof fetch>) => {
   let url: string | null;
   if (typeof urlArg === 'string') {
     url = urlArg;
-  } else if (typeof urlArg === 'object' && urlArg !== null) {
-    url = urlArg.url;
+  } else if (typeof urlArg === 'object' && urlArg !== null && 'url' in urlArg) {
+    url = (urlArg as { url: string }).url;
   } else {
     url = null;
   }

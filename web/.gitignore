@@ -7,3 +7,7 @@
 
 # Local verification logs
 /dev-server.*.log
+node_modules
+procurenet.db-shm
+procurenet.db-wal
+.vitest

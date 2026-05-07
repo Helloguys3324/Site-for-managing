@@ -46,6 +46,7 @@ export const StatusBar = React.forwardRef<any, StatusBarProps>(
       postColorToParent(styleToBarColor(style, colorScheme));
     }, [style, colorScheme]);
 
+    // @ts-ignore
     return <ExpoStatusBar ref={ref} style={style} {...props} />;
   }
 );

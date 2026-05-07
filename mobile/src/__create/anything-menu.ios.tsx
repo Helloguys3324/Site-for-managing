@@ -1,7 +1,8 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
+// @ts-ignore
 import LauncherMenuContainer from "@anythingai/app/screens/launcher-menu";
-const isExpoGo = globalThis.expo?.modules?.ExpoGo
+const isExpoGo = (globalThis as any).expo?.modules?.ExpoGo;
 
 export default () => {
   if (isExpoGo) {

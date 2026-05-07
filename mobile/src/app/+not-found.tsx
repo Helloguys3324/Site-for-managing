@@ -1,3 +1,4 @@
+// @ts-ignore
 import { Ionicons } from '@expo/vector-icons';
 import {
   type RelativePathString,

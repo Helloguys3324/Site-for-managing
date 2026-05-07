@@ -1,5 +1,6 @@
 import { ArrowRight, BarChart3, CheckCircle2, FileCheck2, Gavel, LockKeyhole, Network, ShieldCheck } from "lucide-react";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { motion } from "motion/react";
 
 const metrics = [
   ["12", "active procurement workflows"],
@@ -25,6 +26,21 @@ const audiences = [
     icon: ShieldCheck,
   },
 ];
+
+const FADE_UP_ANIMATION_VARIANTS = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100, damping: 15 } },
+};
+
+const STAGGER_CONTAINER = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+};
 
 export default function Home() {
   return (
@@ -56,27 +72,37 @@ export default function Home() {
 
       <section className="relative overflow-hidden border-b border-white/10">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
-          <div className="flex flex-col justify-center">
-            <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-200">
+          <motion.div
+            className="flex flex-col justify-center"
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            animate="show"
+          >
+            <motion.div variants={FADE_UP_ANIMATION_VARIANTS} className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-200">
               <LockKeyhole size={15} /> Verified procurement workspace
-            </div>
-            <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-normal text-white sm:text-6xl">
+            </motion.div>
+            <motion.h1 variants={FADE_UP_ANIMATION_VARIANTS} className="max-w-3xl text-4xl font-black leading-tight tracking-normal text-white sm:text-6xl">
               Procurement operations with verification, audit trails and live service APIs.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+            </motion.h1>
+            <motion.p variants={FADE_UP_ANIMATION_VARIANTS} className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
               A darker, sharper operating system for tenders, offers, contracts and reports. Built for teams that need trust before access.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            </motion.p>
+            <motion.div variants={FADE_UP_ANIMATION_VARIANTS} className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 font-bold text-slate-950 hover:bg-emerald-300">
                 Create verified account <ArrowRight size={18} />
               </a>
               <a href="/account/signin" className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-5 py-3 font-bold text-white hover:bg-white/10">
                 Admin sign in
               </a>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="relative">
+          <motion.div
+            className="relative"
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, type: "spring", delay: 0.2 }}
+          >
             <div className="rounded-2xl border border-white/10 bg-[#101a1f] p-3 shadow-2xl">
               <div className="rounded-xl border border-white/10 bg-[#0b1418]">
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
@@ -126,52 +152,85 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <section id="platform" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
+        <motion.div
+          className="grid gap-4 md:grid-cols-3"
+          variants={STAGGER_CONTAINER}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+        >
           {audiences.map((item) => (
-            <article key={item.title} className="rounded-2xl border border-white/10 bg-[#101a1f] p-6">
+            <motion.article
+              key={item.title}
+              variants={FADE_UP_ANIMATION_VARIANTS}
+              whileHover={{ y: -5, boxShadow: "0 10px 30px -15px rgba(52, 211, 153, 0.2)" }}
+              className="rounded-2xl border border-white/10 bg-[#101a1f] p-6 transition-colors hover:border-emerald-500/30"
+            >
               <item.icon className="mb-5 text-emerald-300" size={28} />
               <h2 className="text-xl font-bold text-white">{item.title}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-400">{item.text}</p>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       <section id="security" className="border-y border-white/10 bg-[#0b1418]">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4">
+        <motion.div
+          className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4"
+          variants={STAGGER_CONTAINER}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true }}
+        >
           {metrics.map(([value, label]) => (
-            <div key={label}>
+            <motion.div key={label} variants={FADE_UP_ANIMATION_VARIANTS}>
               <div className="text-3xl font-black text-white">{value}</div>
               <div className="mt-2 text-sm text-slate-400">{label}</div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="rounded-2xl border border-white/10 bg-[#101a1f] p-6 sm:p-8">
-          <div className="max-w-2xl">
+          <motion.div
+            className="max-w-2xl"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
             <h2 className="text-3xl font-black text-white">From public plan to signed contract</h2>
             <p className="mt-3 text-slate-400">
               Every object in the system is connected: plan items become tenders, tenders collect lots and criteria, offers move through evaluation, and contracts carry milestones.
             </p>
-          </div>
-          <div className="mt-8 grid gap-3 md:grid-cols-4">
+          </motion.div>
+          <motion.div
+            className="mt-8 grid gap-3 md:grid-cols-4"
+            variants={STAGGER_CONTAINER}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+          >
             {["Plan", "Tender", "Evaluation", "Contract"].map((step, index) => (
-              <div key={step} className="rounded-xl border border-white/10 bg-slate-950/50 p-4">
+              <motion.div
+                key={step}
+                variants={FADE_UP_ANIMATION_VARIANTS}
+                whileHover={{ scale: 1.02 }}
+                className="rounded-xl border border-white/10 bg-slate-950/50 p-4 transition-colors hover:border-emerald-500/30 hover:bg-slate-950"
+              >
                 <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-sm font-black text-slate-950">
                   {index + 1}
                 </div>
                 <div className="font-bold text-white">{step}</div>
                 <div className="mt-2 text-sm text-slate-500">Controlled transitions, permissions and audit logs.</div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
     </main>

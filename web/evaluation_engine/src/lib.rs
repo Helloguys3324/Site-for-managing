@@ -64,14 +64,23 @@ pub extern "C" fn detect_abnormally_low(
     }
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
-    let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    let mut data: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    let q3 = {
+        let (_, median_val, _) = data.select_nth_unstable_by(q3_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        median_val.1
+    };
+
+    let q1 = if q1_idx == q3_idx {
+        q3
+    } else {
+        let (_, median_val, _) = data[0..q3_idx].select_nth_unstable_by(q1_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        median_val.1
+    };
+
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 
@@ -102,7 +111,7 @@ pub extern "C" fn rank_offers(
 
     let mut indices: Vec<usize> = (0..len).collect();
 
-    indices.sort_by(|&a, &b| {
+    indices.sort_unstable_by(|&a, &b| {
         // total_score descending
         if scores[b] != scores[a] {
             return scores[b].partial_cmp(&scores[a]).unwrap_or(std::cmp::Ordering::Equal);
@@ -121,5 +130,42 @@ pub extern "C" fn rank_offers(
     let out_indices = unsafe { std::slice::from_raw_parts_mut(out_indices_ptr, len) };
     for i in 0..len {
         out_indices[i] = indices[i] as u32;
+    }
+}
+
+
+#[no_mangle]
+pub extern "C" fn calculate_wsm_scores_batch(
+    scores_ptr: *const f64,
+    max_scores_ptr: *const f64,
+    weights_ptr: *const f64,
+    lengths_ptr: *const f64, // float64 passed from js
+    num_offers: usize,
+    out_scores_ptr: *mut f64,
+) {
+    let lengths = unsafe { std::slice::from_raw_parts(lengths_ptr, num_offers) };
+    let total_len: usize = lengths.iter().map(|&x| x as usize).sum();
+
+    let scores = unsafe { std::slice::from_raw_parts(scores_ptr, total_len) };
+    let max_scores = unsafe { std::slice::from_raw_parts(max_scores_ptr, total_len) };
+    let weights = unsafe { std::slice::from_raw_parts(weights_ptr, total_len) };
+
+    let out_scores = unsafe { std::slice::from_raw_parts_mut(out_scores_ptr, num_offers) };
+
+    let mut offset = 0;
+    for i in 0..num_offers {
+        let len = lengths[i] as usize;
+        if len == 0 {
+            out_scores[i] = -1.0; // indicator for null
+            continue;
+        }
+
+        let mut total = 0.0;
+        for j in 0..len {
+            let idx = offset + j;
+            total += (scores[idx] / max_scores[idx]) * weights[idx];
+        }
+        out_scores[i] = (total * 100.0).round() / 100.0;
+        offset += len;
     }
 }

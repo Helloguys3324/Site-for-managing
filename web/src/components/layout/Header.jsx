@@ -11,6 +11,7 @@ import {
 import useUser from "@/utils/useUser";
 import { useNotifications, useMarkAllRead } from "@/hooks/useNotifications";
 import { formatRelativeTime, initials } from "@/lib/utils";
+import ThemeToggle from "@/components/shared/ThemeToggle";
 
 function NotificationPanel({ onClose }) {
   const { data } = useNotifications({ limit: 15 });
@@ -111,6 +112,7 @@ export default function Header({ onMenuClick }) {
         </button>
       )}
       <div className="flex-1" />
+      <ThemeToggle />
 
       {/* Notification bell */}
       <div ref={notifsRef} className="relative">

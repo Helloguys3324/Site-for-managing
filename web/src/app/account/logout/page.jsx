@@ -1,11 +1,13 @@
 import useAuth from "@/utils/useAuth";
+import useUser from "@/utils/useUser";
 
 function LogoutPage() {
   const { signOut } = useAuth();
+  const { data: user } = useUser();
   const handleSignOut = async () => {
     localStorage.setItem("mock_logged_out", "true");
     await signOut({
-      callbackUrl: "/account/signin",
+      callbackUrl: user?.isAdmin ? "/admin" : "/account/signin",
       redirect: true,
     });
   };

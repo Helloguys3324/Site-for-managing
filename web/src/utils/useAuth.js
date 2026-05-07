@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { signIn, signOut } from "@auth/create/react";
+import { signIn } from "@auth/create/react";
 
 function isDevIframe() {
   try {
@@ -18,19 +18,41 @@ function useAuth() {
     ? new URLSearchParams(window.location.search).get('callbackUrl')
     : null;
 
-  const signInWithCredentials = useCallback((options) => {
-    return signIn("credentials-signin", {
-      ...options,
-      callbackUrl: callbackUrl ?? options.callbackUrl
+  const signInWithCredentials = useCallback(async (options) => {
+    const response = await fetch("/api/security/signin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: options.email,
+        password: options.password,
+        scope: options.scope,
+      }),
     });
-  }, [callbackUrl])
+    const data = await response.json();
+    if (!response.ok) {
+      const error = new Error(data.error || "Sign-in failed");
+      error.code = data.code;
+      error.email = data.email;
+      throw error;
+    }
+    if (options.redirect !== false) {
+      window.location.href = callbackUrl ?? data.redirectTo ?? options.callbackUrl ?? "/dashboard";
+    }
+    return data;
+  }, [callbackUrl]);
 
-  const signUpWithCredentials = useCallback((options) => {
-    return signIn("credentials-signup", {
-      ...options,
-      callbackUrl: callbackUrl ?? options.callbackUrl
+  const signUpWithCredentials = useCallback(async (options) => {
+    const response = await fetch("/api/security/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(options),
     });
-  }, [callbackUrl])
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "Registration failed");
+    }
+    return data;
+  }, []);
 
   const signInWithGoogle = useCallback((options) => {
     const cb = callbackUrl ?? options?.callbackUrl;
@@ -53,6 +75,13 @@ function useAuth() {
     return signIn("apple", { ...options, callbackUrl: cb });
   }, [callbackUrl]);
 
+  const signOut = useCallback(async (options = {}) => {
+    await fetch("/api/security/logout", { method: "POST" });
+    if (options.redirect !== false) {
+      window.location.href = options.callbackUrl || "/account/signin";
+    }
+  }, []);
+
   return {
     signInWithCredentials,
     signUpWithCredentials,
@@ -61,7 +90,7 @@ function useAuth() {
     signInWithTwitter,
     signInWithApple,
     signOut,
-  }
+  };
 }
 
 export default useAuth;

@@ -17,6 +17,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@auth/create': path.resolve(__dirname, './src/__create/@auth/create'),
+      stripe: path.resolve(__dirname, './src/__create/stripe'),
     },
   },
   esbuild: {

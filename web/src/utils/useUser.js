@@ -1,44 +1,34 @@
 import * as React from 'react';
-import { useSession } from "@auth/create/react";
-
 
 const useUser = () => {
-  const { data: session, status } = useSession();
-  const id = session?.user?.id
+  const [user, setUser] = React.useState(null);
+  const [loading, setLoading] = React.useState(true);
 
-  const [user, setUser] = React.useState(session?.user ?? null);
-
-  const fetchUser = React.useCallback(async (session) => {
-  return session?.user;
-}, [])
-
-  const refetchUser = React.useCallback(() => {
-    if(process.env.NEXT_PUBLIC_CREATE_ENV === "PRODUCTION") {
-      if (id) {
-        fetchUser(session).then(setUser);
-      } else {
-        setUser(null);
-      }
+  const refetchUser = React.useCallback(async ({ signal } = {}) => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/security/me", { credentials: "include", signal });
+      const data = await response.json();
+      if (signal?.aborted) return;
+      setUser(data.user || null);
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      setUser(null);
+    } finally {
+      if (signal?.aborted) return;
+      setLoading(false);
     }
-  }, [fetchUser, id])
+  }, []);
 
-  React.useEffect(refetchUser, [refetchUser]);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    refetchUser({ signal: controller.signal });
+    return () => controller.abort();
+  }, [refetchUser]);
 
-  // Demo Mode override
-  if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-    if (localStorage.getItem("mock_logged_out") === "true") {
-      return { user: null, data: null, loading: false, refetch: () => {} };
-    }
-    const demoUser = { id: "demo-1", name: "ProcureNet Admin", email: "admin@procurenet.eu", role: "admin", org_id: "org-1", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin" };
-    return { user: demoUser, data: demoUser, loading: false, refetch: () => {} };
-  }
-
-  if (process.env.NEXT_PUBLIC_CREATE_ENV !== "PRODUCTION") {
-    return { user, data: session?.user || null, loading: status === 'loading', refetch: refetchUser };
-  }
-  return { user, data: user, loading: status === 'loading' || (status === 'authenticated' && !user), refetch: refetchUser };
+  return { user, data: user, loading, refetch: refetchUser };
 };
 
-export { useUser }
+export { useUser };
 
 export default useUser;

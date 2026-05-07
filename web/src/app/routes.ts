@@ -45,11 +45,15 @@ function buildRouteTree(dir: string, basePath = ''): Tree {
 	}
 
 	for (const file of files) {
+		const childPath = basePath ? `${basePath}/${file}` : file;
+		if (import.meta.env.PROD && (childPath === 'errors' || childPath.startsWith('errors/'))) {
+			continue;
+		}
+
 		const filePath = join(dir, file);
 		const stat = statSync(filePath);
 
 		if (stat.isDirectory()) {
-			const childPath = basePath ? `${basePath}/${file}` : file;
 			const childNode = buildRouteTree(filePath, childPath);
 			node.children.push(childNode);
 		} else if (file === 'page.jsx') {

@@ -1,18 +1,46 @@
 /**
- * auth.js — Auth module with local development bypass.
+ * auth.js — server-side session resolver.
  *
- * In LOCAL dev (no DATABASE_URL), provides a mock session.
- * The platform's @auth/create system is only loaded when DATABASE_URL is set.
+ * The app now uses a first-party verified-email session cookie for credentials
+ * auth. The legacy platform auth branch remains available for deployments that
+ * still provide DATABASE_URL/AUTH_SECRET.
  */
+
+import { getContext } from "hono/context-storage";
+import { getUserBySessionToken, getCookie, publicUser, SESSION_COOKIE } from "@/app/api/utils/security-auth";
 
 let _auth;
 
-if (!process.env.DATABASE_URL) {
-  // ─── Local Development: mock auth ─────────────────────────────────────────
-  _auth = async () => ({
-    user: { id: "demo-1", email: "admin@procurenet.eu", name: "ProcureNet Admin" },
-  });
-} else {
+async function firstPartyAuth() {
+  let request;
+  try {
+    request = getContext()?.req?.raw;
+  } catch {
+    request = null;
+  }
+
+  if (!request) {
+    if (process.env.NODE_ENV === "test") {
+      return {
+        user: {
+          id: "demo-1",
+          email: "admin@procurenet.eu",
+          name: "ProcureNet Admin",
+          role: "admin",
+          org_id: "org-1",
+          email_verified_at: new Date().toISOString(),
+        },
+      };
+    }
+    return null;
+  }
+
+  const token = getCookie(request.headers.get("cookie"), SESSION_COOKIE);
+  const user = publicUser(await getUserBySessionToken(token));
+  return user ? { user } : null;
+}
+
+if (process.env.DATABASE_URL) {
   // ─── Production: real auth (this branch only runs when DATABASE_URL is set)
   // These imports will only be evaluated by the bundler when this condition is true
   // at runtime, but Vite may still try to resolve them. They're expected to exist
@@ -116,11 +144,16 @@ if (!process.env.DATABASE_URL) {
       ],
       pages: { signIn: '/account/signin', signOut: '/account/logout' },
     });
-    _auth = result.auth;
+    _auth = async () => (await firstPartyAuth()) || result.auth();
   } catch (err) {
     console.error("[Auth] Failed to initialize production auth:", err.message);
-    _auth = async () => ({ user: { id: "demo-1", email: "admin@procurenet.eu", name: "ProcureNet Admin" } });
+    if (process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_CREATE_ENV === "PRODUCTION") {
+      throw err;
+    }
+    _auth = firstPartyAuth;
   }
+} else {
+  _auth = firstPartyAuth;
 }
 
 export const auth = _auth;

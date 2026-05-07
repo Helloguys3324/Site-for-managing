@@ -3,7 +3,14 @@
  * from DOM elements.
  */
 
-type GetStyleInfo = any;
+type ResolvedDesignElement = {
+  element?: Element | null;
+};
+
+type GetStyleInfo = (resolved: ResolvedDesignElement) => {
+  className: string;
+  styles: Record<string, string> | null;
+};
 const initDesignMode = (x: any) => () => {};
 
 function rgbToHex(rgb: string): string {

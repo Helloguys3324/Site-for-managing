@@ -12,7 +12,6 @@ import {
   Gavel,
   Clock,
   ChevronRight,
-  Loader2,
   AlertTriangle,
   TrendingUp,
   Calendar,

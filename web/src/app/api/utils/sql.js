@@ -48,6 +48,30 @@ function initSchema(db) {
       org_id TEXT REFERENCES organizations(id),
       image TEXT,
       password_hash TEXT,
+      email_verified_at TEXT,
+      verification_sent_at TEXT,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+      sessionToken TEXT PRIMARY KEY,
+      userId TEXT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
+      expires TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS auth_verification_tokens (
+      identifier TEXT NOT NULL,
+      token TEXT PRIMARY KEY,
+      expires TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS auth_bot_challenges (
+      id TEXT PRIMARY KEY,
+      answer_hash TEXT NOT NULL,
+      expires TEXT NOT NULL,
+      attempts INTEGER DEFAULT 0,
+      used_at TEXT,
       created_at TEXT DEFAULT (datetime('now'))
     );
 
@@ -214,10 +238,20 @@ function initSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON audit_logs(entity_type, entity_id);
   `);
 
+  ensureColumn(db, "auth_users", "email_verified_at", "TEXT");
+  ensureColumn(db, "auth_users", "verification_sent_at", "TEXT");
+
   // Seed data if empty
   const orgCount = db.prepare("SELECT COUNT(*) as cnt FROM organizations").get();
   if (orgCount.cnt === 0) {
     seedData(db);
+  }
+}
+
+function ensureColumn(db, table, column, definition) {
+  const existing = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!existing.some((row) => row.name === column)) {
+    db.prepare(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`).run();
   }
 }
 
@@ -393,9 +427,16 @@ function sql(stringsOrQuery, ...values) {
   // Case 2: Dynamic query string — sql("SELECT ... WHERE $1", [val])
   if (typeof stringsOrQuery === "string") {
     const query = stringsOrQuery;
-    const params = values[0] || [];
-    // Convert $1, $2, ... placeholders to ?
-    const sqliteQuery = query.replace(/\$(\d+)/g, "?");
+    const inputParams = Array.isArray(values[0]) ? values[0] : values;
+    const params = [];
+    // Convert $1, $2, ... placeholders to ?, preserving repeated parameters.
+    const sqliteQuery = query.replace(/\$(\d+)/g, (_, index) => {
+      params.push(inputParams[Number(index) - 1]);
+      return "?";
+    });
+    if (params.length === 0) {
+      params.push(...inputParams);
+    }
     return executeQuery(db, sqliteQuery, params);
   }
 
@@ -420,14 +461,14 @@ function executeQuery(db, query, params) {
   q = q.replace(/\b= false\b/gi, "= 0");
 
   // Convert FILTER (WHERE ...) to CASE WHEN ... THEN ... END
+  q = q.replace(/COALESCE\(\s*SUM\((\w+)\)\s+FILTER\s*\(\s*WHERE\s+(.*?)\)\s*,\s*(\d+)\s*\)\s*as\s+(\w+)/gi, (_, col, cond, def, alias) => {
+    return `COALESCE(SUM(CASE WHEN ${cond} THEN ${col} END), ${def}) as ${alias}`;
+  });
   q = q.replace(/COUNT\(\*\)\s+FILTER\s*\(\s*WHERE\s+(.*?)\)\s*as\s+(\w+)/gi, (_, cond, alias) => {
     return `COUNT(CASE WHEN ${cond} THEN 1 END) as ${alias}`;
   });
   q = q.replace(/SUM\((\w+)\)\s+FILTER\s*\(\s*WHERE\s+(.*?)\)\s*as\s+(\w+)/gi, (_, col, cond, alias) => {
     return `SUM(CASE WHEN ${cond} THEN ${col} END) as ${alias}`;
-  });
-  q = q.replace(/COALESCE\(\s*SUM\((\w+)\)\s+FILTER\s*\(\s*WHERE\s+(.*?)\)\s*,\s*(\d+)\s*\)\s*as\s+(\w+)/gi, (_, col, cond, def, alias) => {
-    return `COALESCE(SUM(CASE WHEN ${cond} THEN ${col} END), ${def}) as ${alias}`;
   });
 
   // ON CONFLICT (cols) DO UPDATE SET col = EXCLUDED.col → OR REPLACE

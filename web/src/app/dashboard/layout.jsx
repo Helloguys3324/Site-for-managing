@@ -65,6 +65,13 @@ function DashboardLayout({ children }) {
     return null;
   }
 
+  if (!user.isVerified && user.role !== "admin") {
+    if (typeof window !== "undefined") {
+      window.location.replace(`/account/verify-email?email=${encodeURIComponent(user.email || "")}`);
+    }
+    return null;
+  }
+
   // Redirect to onboarding if not complete
   if (user && (!user.role || !user.org_id)) {
     if (typeof window !== "undefined") {

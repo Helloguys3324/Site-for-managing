@@ -1,8 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
-
-import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoresBatchWasm, detectAbnormallyLowWasm, rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
 // Fisher-Yates shuffle seeded by evaluator_id — blind evaluation protocol (§5.4)
 // Deterministic per evaluator: same evaluator always sees same shuffled order
@@ -42,45 +40,54 @@ export async function GET(request) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const criteria =
-      await sql`SELECT * FROM evaluation_criteria WHERE tender_id = ${tender_id} ORDER BY created_at`;
-    const offers = await sql`
-      SELECT o.*, org.name as bidder_org_name
-      FROM offers o
-      JOIN organizations org ON o.bidder_org_id = org.id
-      WHERE o.tender_id = ${tender_id} AND o.status NOT IN ('draft','withdrawn')
-      ORDER BY o.submitted_at
-    `;
-    const scores = await sql`
-      SELECT es.*, ec.title as criteria_title, ec.weight, ec.max_score, au.email as evaluator_email
-      FROM evaluation_scores es
-      JOIN evaluation_criteria ec ON es.criteria_id = ec.id
-      JOIN auth_users au ON es.evaluator_id = au.id
-      WHERE ec.tender_id = ${tender_id}
-    `;
+    const [criteria, offers, scores] = await Promise.all([
+      sql`SELECT * FROM evaluation_criteria WHERE tender_id = ${tender_id} ORDER BY created_at`,
+      sql`
+        SELECT o.*, org.name as bidder_org_name
+        FROM offers o
+        JOIN organizations org ON o.bidder_org_id = org.id
+        WHERE o.tender_id = ${tender_id} AND o.status NOT IN ('draft','withdrawn')
+        ORDER BY o.submitted_at
+      `,
+      sql`
+        SELECT es.*, ec.title as criteria_title, ec.weight, ec.max_score, au.email as evaluator_email
+        FROM evaluation_scores es
+        JOIN evaluation_criteria ec ON es.criteria_id = ec.id
+        JOIN auth_users au ON es.evaluator_id = au.id
+        WHERE ec.tender_id = ${tender_id}
+      `
+    ]);
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    const validPriceOffers = offers.filter((o) => parseFloat(o.total_price) > 0);
+    const prices = validPriceOffers.map((o) => parseFloat(o.total_price));
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
-      anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
-        .filter(Boolean),
+      anomalyIndices.map((i) => validPriceOffers[i].id)
     );
 
     // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    const scoresByOffer = new Map();
+    for (const score of scores) {
+      if (!scoresByOffer.has(score.offer_id)) {
+        scoresByOffer.set(score.offer_id, []);
+      }
+      scoresByOffer.get(score.offer_id).push(score);
+    }
+
+    const offersScoresForBatch = offers.map(offer => scoresByOffer.get(offer.id) || []);
+    const batchTotalScores = await calculateWsmScoresBatchWasm(offersScoresForBatch);
+
+    const evaluated = offers.map((offer, index) => {
+      const offerScores = offersScoresForBatch[index];
+      const total_score = offerScores.length ? batchTotalScores[index] : null;
       return {
         ...offer,
         scores: offerScores,
         total_score,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

@@ -49,6 +49,66 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(scoresDataArray) {
+  const instance = await loadWasm();
+  const numOffers = scoresDataArray.length;
+  if (numOffers === 0) return [];
+
+  const totalLen = scoresDataArray.reduce((acc, scores) => acc + scores.length, 0);
+
+  const scoresArray = new Float64Array(totalLen);
+  const maxScoresArray = new Float64Array(totalLen);
+  const weightsArray = new Float64Array(totalLen);
+  const lengthsArray = new Float64Array(numOffers);
+
+  let offset = 0;
+  for (let i = 0; i < numOffers; i++) {
+    const scores = scoresDataArray[i];
+    lengthsArray[i] = scores.length;
+    for (let j = 0; j < scores.length; j++) {
+      scoresArray[offset] = parseFloat(scores[j].score);
+      maxScoresArray[offset] = parseFloat(scores[j].max_score);
+      weightsArray[offset] = parseFloat(scores[j].weight);
+      offset++;
+    }
+  }
+
+  const scoresPtr = instance.alloc(totalLen);
+  const maxScoresPtr = instance.alloc(totalLen);
+  const weightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memory = new Float64Array(instance.memory.buffer);
+
+  memory.set(scoresArray, scoresPtr / 8);
+  memory.set(maxScoresArray, maxScoresPtr / 8);
+  memory.set(weightsArray, weightsPtr / 8);
+  memory.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const resultScores = [];
+  for (let i = 0; i < numOffers; i++) {
+    resultScores.push(memory[(outScoresPtr / 8) + i]);
+  }
+
+  instance.dealloc(scoresPtr, totalLen);
+  instance.dealloc(maxScoresPtr, totalLen);
+  instance.dealloc(weightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return resultScores;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

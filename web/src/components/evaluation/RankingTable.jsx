@@ -1,6 +1,7 @@
 import { Trophy } from "lucide-react";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatCurrency } from "@/lib/utils";
+import { useMemo } from "react";
 
 const RANK_STYLES = [
   "bg-amber-400 text-white",
@@ -14,6 +15,23 @@ const RANK_STYLES = [
  */
 export default function RankingTable({ offers = [], criteria = [] }) {
   if (!offers.length) return null;
+
+  // Pre-compute score lookups to avoid O(N^2) searches inside render loop
+  const offerScoresLookup = useMemo(() => {
+    const lookup = new Map();
+    for (let i = 0; i < offers.length; i++) {
+        const offer = offers[i];
+        const scoresMap = new Map();
+        if (offer.scores) {
+            for (let j = 0; j < offer.scores.length; j++) {
+                const s = offer.scores[j];
+                scoresMap.set(s.criteria_id, s);
+            }
+        }
+        lookup.set(offer.id, scoresMap);
+    }
+    return lookup;
+  }, [offers]);
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
@@ -56,58 +74,59 @@ export default function RankingTable({ offers = [], criteria = [] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {offers.map((offer) => (
-              <tr
-                key={offer.id}
-                className={
-                  offer.rank === 1 ? "bg-amber-50" : "hover:bg-slate-50"
-                }
-              >
-                <td className="px-5 py-4">
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${RANK_STYLES[offer.rank - 1] || "bg-slate-100 text-slate-600"}`}
-                  >
-                    {offer.rank}
-                  </div>
-                </td>
-                <td className="px-5 py-4">
-                  <div className="font-semibold text-slate-800">
-                    {offer.bidder_org_name}
-                  </div>
-                  <div className="text-xs text-slate-400 font-mono">
-                    {offer.reference_number}
-                  </div>
-                </td>
-                <td className="px-5 py-4 text-right">
-                  <span className="font-bold text-slate-900">
-                    {offer.total_score !== null &&
-                    offer.total_score !== undefined
-                      ? Number(offer.total_score).toFixed(2)
-                      : "—"}
-                  </span>
-                  <span className="text-slate-400 text-xs"> /100</span>
-                </td>
-                <td className="px-5 py-4 text-right font-semibold text-slate-800">
-                  {formatCurrency(offer.total_price)}
-                </td>
-                <td className="px-5 py-4">
-                  <StatusBadge status={offer.status} />
-                </td>
-                {criteria.map((c) => {
-                  const score = offer.scores?.find(
-                    (s) => s.criteria_id === c.id,
-                  );
-                  return (
-                    <td
-                      key={c.id}
-                      className="px-4 py-4 text-right text-slate-600"
+            {offers.map((offer) => {
+              const scoreMap = offerScoresLookup.get(offer.id);
+              return (
+                <tr
+                  key={offer.id}
+                  className={
+                    offer.rank === 1 ? "bg-amber-50" : "hover:bg-slate-50"
+                  }
+                >
+                  <td className="px-5 py-4">
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${RANK_STYLES[offer.rank - 1] || "bg-slate-100 text-slate-600"}`}
                     >
-                      {score ? Number(score.score).toFixed(1) : "—"}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+                      {offer.rank}
+                    </div>
+                  </td>
+                  <td className="px-5 py-4">
+                    <div className="font-semibold text-slate-800">
+                      {offer.bidder_org_name}
+                    </div>
+                    <div className="text-xs text-slate-400 font-mono">
+                      {offer.reference_number}
+                    </div>
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                    <span className="font-bold text-slate-900">
+                      {offer.total_score !== null &&
+                      offer.total_score !== undefined
+                        ? Number(offer.total_score).toFixed(2)
+                        : "—"}
+                    </span>
+                    <span className="text-slate-400 text-xs"> /100</span>
+                  </td>
+                  <td className="px-5 py-4 text-right font-semibold text-slate-800">
+                    {formatCurrency(offer.total_price)}
+                  </td>
+                  <td className="px-5 py-4">
+                    <StatusBadge status={offer.status} />
+                  </td>
+                  {criteria.map((c) => {
+                    const score = scoreMap?.get(c.id);
+                    return (
+                      <td
+                        key={c.id}
+                        className="px-4 py-4 text-right text-slate-600"
+                      >
+                        {score ? Number(score.score).toFixed(1) : "—"}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

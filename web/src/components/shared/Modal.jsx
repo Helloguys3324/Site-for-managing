@@ -32,14 +32,14 @@ export default function Modal({ open, onClose, title, children, size = "md" }) {
     <div
       ref={overlayRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(15,23,42,0.5)" }}
+      style={{ backgroundColor: "rgba(15,23,42,0.45)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
       onClick={(e) => {
         if (e.target === overlayRef.current) onClose();
       }}
     >
       <div
         className={cn(
-          "bg-white rounded-2xl shadow-xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]",
+          "bg-white/95 rounded-3xl shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_20px_42px_rgba(15,23,42,0.22)] w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]",
           WIDTHS[size],
         )}
       >

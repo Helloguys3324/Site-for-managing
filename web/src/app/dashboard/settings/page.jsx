@@ -1,12 +1,14 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useUser from "@/utils/useUser";
 import { User, Building2, Shield, Bell, Save } from "lucide-react";
 
 export default function SettingsPage() {
-  const { data: user, loading } = useUser();
+  const { data: user, loading, refetch } = useUser();
   const [activeTab, setActiveTab] = useState("profile");
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [name, setName] = useState("");
 
   const tabs = [
     { id: "profile", label: "Profile", icon: User },
@@ -15,9 +17,29 @@ export default function SettingsPage() {
     { id: "notifications", label: "Notifications", icon: Bell },
   ];
 
-  const showSaved = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  // Initialize name when user data loads
+  useEffect(() => {
+    if (user?.name) setName(user.name);
+  }, [user]);
+
+  const onSave = async () => {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/security/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (response.ok) {
+        await refetch();
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      }
+    } catch (err) {
+      console.error("Failed to save profile:", err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (loading) return <div className="h-64 bg-slate-100 rounded-xl" />;
@@ -73,7 +95,8 @@ export default function SettingsPage() {
                 Full Name
               </label>
               <input
-                defaultValue={user?.name || ""}
+                value={name || user?.name || ""}
+                onChange={(e) => setName(e.target.value)}
                 className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 placeholder="Your full name"
               />
@@ -101,10 +124,11 @@ export default function SettingsPage() {
 
           <div className="flex justify-end">
             <button
-              onClick={showSaved}
-              className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500"
+              onClick={onSave}
+              disabled={saving}
+              className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-500 disabled:opacity-50"
             >
-              <Save size={16} /> Save Changes
+              <Save size={16} /> {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </div>

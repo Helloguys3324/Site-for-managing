@@ -10,6 +10,10 @@ export async function GET() {
     const userRows =
       await sql`SELECT org_id, role FROM auth_users WHERE id = ${session.user.id}`;
     const user = userRows[0];
+    
+    if (!user) {
+      return Response.json({ error: "User not found" }, { status: 404 });
+    }
 
     const [tenderStats, offerStats, contractStats, recentAudit] =
       await Promise.all([

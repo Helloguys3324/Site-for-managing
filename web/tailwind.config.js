@@ -1,4 +1,5 @@
 module.exports = {
+	darkMode: ['selector', '[data-theme="dark"]'],
 	content: ['./src/**/*.{js,ts,jsx,tsx}'],
 	theme: {
 		fontFamily: {

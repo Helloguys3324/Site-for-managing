@@ -140,7 +140,7 @@ function TendersPage() {
           </p>
         </div>
       ) : (
-        <div className="space-y-3 stagger">
+        <div className="space-y-3 stagger dashboard-log-list">
           {tenders.map((tender) => {
             const days = daysUntil(tender.submission_deadline);
             const deadlineUrgent = days !== null && days >= 0 && days <= 3;
@@ -150,7 +150,7 @@ function TendersPage() {
               <a
                 key={tender.id}
                 href={`/dashboard/tenders/${tender.id}`}
-                className="card-interactive block animate-slide-up"
+                className="card-interactive dashboard-log-item dashboard-event-card block animate-slide-up"
               >
                 <div className="p-5">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -171,28 +171,28 @@ function TendersPage() {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
-                        {tender.title}
-                      </h3>
-                      <p className="text-sm text-slate-500 line-clamp-1">
-                        {tender.description || "No description provided."}
-                      </p>
+                        <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
+                          {tender.title}
+                        </h3>
+                        <p className="text-[15px] text-slate-500 line-clamp-1">
+                          {tender.description || "No description provided."}
+                        </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-6 lg:border-l lg:pl-6 lg:border-slate-100 shrink-0">
                       <div className="space-y-0.5">
-                        <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                        <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
                           Estimated Value
                         </div>
-                        <div className="text-sm font-bold text-slate-900 tabular-nums">
+                        <div className="text-base font-bold text-slate-900 tabular-nums">
                           {formatCurrency(tender.estimated_value)}
                         </div>
                       </div>
                       <div className="space-y-0.5">
-                        <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                        <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
                           Deadline
                         </div>
-                        <div className={`text-sm font-semibold flex items-center gap-1.5 ${
+                        <div className={`text-base font-semibold flex items-center gap-1.5 ${
                           deadlinePassed ? "text-red-500" : deadlineUrgent ? "text-orange-600" : "text-slate-700"
                         }`}>
                           <Clock size={14} className="text-slate-400" />
@@ -200,14 +200,14 @@ function TendersPage() {
                         </div>
                       </div>
                       <div className="space-y-0.5">
-                        <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
+                        <div className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
                           Organization
                         </div>
-                        <div className="text-sm text-slate-600 truncate max-w-[140px]">
+                        <div className="text-[15px] text-slate-600 truncate max-w-[170px]">
                           {tender.org_name}
                         </div>
                       </div>
-                      <div className="p-2 rounded-lg bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all">
+                      <div className="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 hover:bg-blue-50 hover:text-blue-600 transition-all">
                         <ChevronRight size={20} />
                       </div>
                     </div>

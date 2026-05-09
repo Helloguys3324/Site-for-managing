@@ -50,34 +50,34 @@ export const MILESTONE_STATUSES = [
 /** @type {Record<string, string>} Tailwind class string per status */
 export const STATUS_BADGE_CLASSES = {
   // Tender
-  draft: "bg-slate-100 text-slate-600",
-  published: "bg-blue-100 text-blue-700",
-  submission_open: "bg-emerald-100 text-emerald-700",
-  submission_closed: "bg-orange-100 text-orange-700",
-  under_evaluation: "bg-purple-100 text-purple-700",
-  awarded: "bg-teal-100 text-teal-700",
-  completed: "bg-slate-200 text-slate-600",
-  cancelled: "bg-red-100 text-red-600",
+  draft: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  published: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  submission_open: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  submission_closed: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  under_evaluation: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
+  awarded: "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+  completed: "bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  cancelled: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300",
   // Offer
-  submitted: "bg-blue-100 text-blue-700",
-  under_review: "bg-yellow-100 text-yellow-700",
-  qualified: "bg-emerald-100 text-emerald-700",
-  withdrawn: "bg-slate-200 text-slate-500",
-  disqualified: "bg-red-100 text-red-600",
-  rejected: "bg-red-100 text-red-600",
+  submitted: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  under_review: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
+  qualified: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  withdrawn: "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
+  disqualified: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300",
+  rejected: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300",
   // Contract
-  signed: "bg-blue-100 text-blue-700",
-  active: "bg-emerald-100 text-emerald-700",
-  suspended: "bg-orange-100 text-orange-700",
-  terminated: "bg-red-100 text-red-600",
+  signed: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+  suspended: "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  terminated: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300",
   // Plan
-  pending_approval: "bg-yellow-100 text-yellow-700",
-  approved: "bg-blue-100 text-blue-700",
-  closed: "bg-slate-200 text-slate-500",
+  pending_approval: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
+  approved: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  closed: "bg-slate-200 text-slate-500 dark:bg-slate-800 dark:text-slate-400",
   // Milestone
-  pending: "bg-slate-100 text-slate-600",
-  in_progress: "bg-blue-100 text-blue-700",
-  overdue: "bg-red-100 text-red-600",
+  pending: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+  in_progress: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  overdue: "bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-300",
 };
 
 // ─── RBAC ────────────────────────────────────────────────────────────────────

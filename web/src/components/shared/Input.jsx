@@ -33,9 +33,10 @@ export default function Input({
         <input
           id={id}
           className={cn(
-            "w-full rounded-lg border text-sm text-slate-900 placeholder-slate-400",
-            "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+            "w-full rounded-xl border text-sm text-slate-900 placeholder-slate-400",
+            "focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400",
             "disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed",
+            "shadow-[0_1px_0_rgba(255,255,255,0.7)_inset]",
             error ? "border-red-300 bg-red-50" : "border-slate-200 bg-white",
             Icon ? "pl-9 pr-4 py-2.5" : "px-4 py-2.5",
             className,
@@ -77,8 +78,9 @@ export function Textarea({
         id={id}
         rows={rows}
         className={cn(
-          "w-full rounded-lg border text-sm text-slate-900 placeholder-slate-400 px-4 py-2.5",
-          "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none",
+          "w-full rounded-xl border text-sm text-slate-900 placeholder-slate-400 px-4 py-2.5",
+          "focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 resize-none",
+          "shadow-[0_1px_0_rgba(255,255,255,0.7)_inset]",
           error ? "border-red-300 bg-red-50" : "border-slate-200 bg-white",
           className,
         )}

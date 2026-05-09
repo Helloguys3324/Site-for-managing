@@ -19,7 +19,7 @@ function NotificationPanel({ onClose }) {
   const items = data?.items || [];
 
   return (
-    <div className="absolute right-0 top-full mt-2 w-96 bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50">
+    <div className="absolute right-0 top-full mt-2 w-96 bg-white/95 border border-slate-200 rounded-2xl shadow-[0_1px_0_rgba(255,255,255,0.75)_inset,0_18px_38px_rgba(15,23,42,0.16)] overflow-hidden z-50 backdrop-blur">
       <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
         <div className="font-semibold text-slate-900 text-sm">
           Notifications
@@ -28,7 +28,7 @@ function NotificationPanel({ onClose }) {
           <button
             onClick={() => markAll.mutate()}
             disabled={markAll.isPending}
-            className="flex items-center gap-1 text-xs text-blue-600 hover:underline"
+            className="flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
             <CheckCheck size={13} /> Mark all read
           </button>
@@ -44,7 +44,7 @@ function NotificationPanel({ onClose }) {
           items.map((n) => (
             <div
               key={n.id}
-              className={`px-4 py-3 hover:bg-slate-50 transition-colors ${n.is_read ? "" : "bg-blue-50/50"}`}
+              className={`px-4 py-3 hover:bg-blue-50/45 transition-colors ${n.is_read ? "" : "bg-blue-50/55"}`}
             >
               <div
                 className={`text-sm font-medium ${n.is_read ? "text-slate-700" : "text-slate-900"}`}
@@ -93,11 +93,11 @@ export default function Header({ onMenuClick }) {
   }, []);
 
   return (
-    <header className="h-14 bg-white border-b border-slate-200 flex items-center px-4 gap-3 shrink-0 sticky top-0 z-30">
+    <header className="h-14 bg-white/90 border-b border-slate-200 flex items-center px-4 gap-3 shrink-0 sticky top-0 z-30 backdrop-blur">
       {onMenuClick && (
         <button
           onClick={onMenuClick}
-          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors lg:hidden"
+          className="p-2 rounded-xl text-slate-500 hover:bg-blue-50 transition-colors lg:hidden"
         >
           <svg
             width="20"
@@ -121,7 +121,7 @@ export default function Header({ onMenuClick }) {
             setShowNotifs((v) => !v);
             setShowUser(false);
           }}
-          className="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+          className="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-blue-50 transition-colors"
         >
           <Bell size={20} />
           {unreadCount > 0 && (
@@ -142,9 +142,9 @@ export default function Header({ onMenuClick }) {
             setShowUser((v) => !v);
             setShowNotifs(false);
           }}
-          className="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-lg hover:bg-slate-100 transition-colors"
+          className="flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-xl hover:bg-blue-50 transition-colors"
         >
-          <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold uppercase">
+          <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#2f97ff] to-[#0a84ff] text-white flex items-center justify-center text-xs font-bold uppercase shadow-sm">
             {initials(user?.name || user?.email)}
           </div>
           <div className="hidden sm:block text-left">
@@ -159,7 +159,7 @@ export default function Header({ onMenuClick }) {
         </button>
 
         {showUser && (
-          <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50">
+          <div className="absolute right-0 top-full mt-2 w-52 bg-white/95 border border-slate-200 rounded-2xl shadow-[0_1px_0_rgba(255,255,255,0.75)_inset,0_18px_38px_rgba(15,23,42,0.16)] overflow-hidden z-50 backdrop-blur">
             <div className="px-4 py-3 border-b border-slate-100">
               <div className="text-sm font-medium text-slate-800">
                 {user?.name || "User"}
@@ -170,7 +170,7 @@ export default function Header({ onMenuClick }) {
               <a
                 href="/dashboard/settings"
                 onClick={() => setShowUser(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50/45 transition-colors"
               >
                 <Settings size={15} className="text-slate-400" /> Settings
               </a>

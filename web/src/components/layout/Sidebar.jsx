@@ -101,7 +101,7 @@ export default function Sidebar({ isOpen, onToggle }) {
       )}
 
       <aside
-        className={`fixed top-0 left-0 z-40 h-screen bg-white border-r border-slate-200 transition-all duration-300 ease-in-out flex flex-col ${
+        className={`fixed top-0 left-0 z-40 h-screen bg-white/90 border-r border-slate-200 transition-all duration-300 ease-in-out flex flex-col backdrop-blur ${
           isOpen ? "w-64" : "w-0 lg:w-20"
         } ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
@@ -126,7 +126,7 @@ export default function Sidebar({ isOpen, onToggle }) {
           )}
           <button
             onClick={onToggle}
-            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors lg:hidden"
+            className="p-1.5 rounded-xl text-slate-400 hover:bg-blue-50 hover:text-slate-600 transition-colors lg:hidden"
           >
             <X size={18} />
           </button>
@@ -181,7 +181,7 @@ export default function Sidebar({ isOpen, onToggle }) {
         {/* Collapse toggle (desktop) */}
         <button
           onClick={onToggle}
-          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-white border border-slate-200 rounded-full items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-50 shadow-sm transition-colors z-50"
+          className="hidden lg:flex absolute -right-3 top-20 w-6 h-6 bg-white border border-slate-200 rounded-full items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-blue-50 shadow-sm transition-colors z-50"
         >
           {isOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
         </button>

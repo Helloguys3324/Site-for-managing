@@ -63,13 +63,13 @@ export default function DataTable({
   return (
     <div
       className={cn(
-        "bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden",
+        "bg-white/95 border border-slate-200 rounded-2xl shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_10px_24px_rgba(15,23,42,0.08)] overflow-hidden",
         className,
       )}
     >
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-100">
+          <thead className="bg-slate-50/85 border-b border-slate-100">
             <tr>
               {columns.map((col) => (
                 <th
@@ -99,7 +99,7 @@ export default function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
                 <td colSpan={columns.length}>
@@ -121,7 +121,7 @@ export default function DataTable({
                 <tr
                   key={row.id ?? i}
                   className={cn(
-                    "hover:bg-slate-50 transition-colors",
+                    "hover:bg-blue-50/45 transition-colors",
                     onRowClick && "cursor-pointer",
                   )}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}

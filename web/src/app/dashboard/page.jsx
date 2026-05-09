@@ -34,25 +34,25 @@ export default function DashboardHome() {
       label: "New Tender",
       href: "/dashboard/tenders/new",
       icon: Gavel,
-      color: "bg-blue-600 hover:bg-blue-700",
+      tone: "blue",
     },
     canManage && {
       label: "New Plan",
       href: "/dashboard/plans/new",
       icon: FileText,
-      color: "bg-emerald-600 hover:bg-emerald-700",
+      tone: "emerald",
     },
     isBidder && {
       label: "Browse Tenders",
       href: "/dashboard/search",
       icon: Gavel,
-      color: "bg-blue-600 hover:bg-blue-700",
+      tone: "blue",
     },
     isBidder && {
       label: "My Offers",
       href: "/dashboard/offers",
       icon: Inbox,
-      color: "bg-orange-600 hover:bg-orange-700",
+      tone: "orange",
     },
   ].filter(Boolean);
 
@@ -76,7 +76,8 @@ export default function DashboardHome() {
               <a
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-2 px-4 py-2 ${link.color} text-white rounded-xl text-sm font-semibold shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5`}
+                data-tone={link.tone}
+                className="dashboard-action"
               >
                 <link.icon size={18} /> {link.label}
               </a>

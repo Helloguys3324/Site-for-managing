@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoresBatchWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
 
 import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
@@ -60,26 +60,45 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
-    const anomalyIndices = await detectAbnormallyLowWasm(prices);
-    const anomalousOfferIds = new Set(
-      anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
-        .filter(Boolean),
-    );
+    const validOffersForPricing = [];
+    const prices = [];
+    for (let i = 0; i < offers.length; i++) {
+        const p = parseFloat(offers[i].total_price);
+        if (p > 0) {
+            validOffersForPricing.push(offers[i]);
+            prices.push(p);
+        }
+    }
 
-    // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
-      return {
-        ...offer,
-        scores: offerScores,
-        total_score,
-        is_abnormally_low: anomalousOfferIds.has(offer.id),
-      };
+    const anomalyIndices = await detectAbnormallyLowWasm(prices);
+    const anomalousOfferIds = new Set();
+    for (let i = 0; i < anomalyIndices.length; i++) {
+        anomalousOfferIds.add(validOffersForPricing[anomalyIndices[i]].id);
+    }
+
+    // Pre-group scores by offer_id into a Map to avoid O(N^2) filtering
+    const scoresByOfferMap = new Map();
+    for (let i = 0; i < scores.length; i++) {
+      const score = scores[i];
+      if (!scoresByOfferMap.has(score.offer_id)) {
+        scoresByOfferMap.set(score.offer_id, []);
+      }
+      scoresByOfferMap.get(score.offer_id).push(score);
+    }
+
+    // Prepare arrays for batch WASM calculation
+    const allOfferScores = [];
+    for (let i = 0; i < offers.length; i++) {
+        allOfferScores.push(scoresByOfferMap.get(offers[i].id) || []);
+    }
+
+    const computedScores = await calculateWsmScoresBatchWasm(allOfferScores);
+
+    const evaluated = offers.map((offer, index) => ({
+      ...offer,
+      scores: allOfferScores[index],
+      total_score: computedScores[index],
+      is_abnormally_low: anomalousOfferIds.has(offer.id),
     }));
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order

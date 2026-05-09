@@ -1,3 +1,6 @@
 ## 2026-04-27 - Security issue in JSON.stringify embedded in script tags
 **Learning:** When embedding `JSON.stringify` directly into a `<script>` tag on the server, the data is vulnerable to XSS if it contains `<`. For example, `</script><script>alert(1)</script>` inside a string field breaks out of the context.
 **Action:** Always replace `<` with `\u003c` in serialized JSON injected inside HTML scripts, e.g. `JSON.stringify(data).replace(/</g, '\\u003c')`.
+## 2024-05-09 - [Optimizing Map and WASM Interop in Backend and Frontend Loop Iterations]
+ **Learning:** [When dealing with massive datasets, $O(N^2)$ `.find` and `.filter` inside array `.map` rendering or logic loops are critical bottlenecks. Additionally, crossing the JS/WASM boundary is expensive when done in a loop (e.g. `Promise.all` with individual WASM calls).]
+ **Action:** [Pre-compute an $O(1)$ lookup Map via `useMemo` in React rendering loops. For WASM interop, implement batch processing functions in Rust (e.g., passing flattened arrays and lengths) to perform loops entirely natively, avoiding $O(N)$ repeated JS/WASM context switches. Use Quickselect (`select_nth_unstable_by`) over Full Sort (`sort_by`) for $O(N)$ quartile and median calculation.]

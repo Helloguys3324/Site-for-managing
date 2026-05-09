@@ -49,6 +49,74 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(offersScores) {
+  const instance = await loadWasm();
+  const numOffers = offersScores.length;
+  if (numOffers === 0) return [];
+
+  const allScores = [];
+  const allMaxScores = [];
+  const allWeights = [];
+  const lengths = [];
+
+  for (let i = 0; i < numOffers; i++) {
+    const scoresData = offersScores[i];
+    lengths.push(scoresData.length);
+    for (let j = 0; j < scoresData.length; j++) {
+      allScores.push(parseFloat(scoresData[j].score));
+      allMaxScores.push(parseFloat(scoresData[j].max_score));
+      allWeights.push(parseFloat(scoresData[j].weight));
+    }
+  }
+
+  const totalScores = allScores.length;
+
+  const scoresArray = new Float64Array(allScores);
+  const maxScoresArray = new Float64Array(allMaxScores);
+  const weightsArray = new Float64Array(allWeights);
+  const lengthsArray = new Float64Array(lengths);
+
+  const scoresPtr = instance.alloc(totalScores);
+  const maxScoresPtr = instance.alloc(totalScores);
+  const weightsPtr = instance.alloc(totalScores);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memory = new Float64Array(instance.memory.buffer);
+
+  if (totalScores > 0) {
+    memory.set(scoresArray, scoresPtr / 8);
+    memory.set(maxScoresArray, maxScoresPtr / 8);
+    memory.set(weightsArray, weightsPtr / 8);
+  }
+  memory.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  // We need to re-create the memory view just in case, but it's fine since we don't alloc above.
+  const resultMemory = new Float64Array(instance.memory.buffer);
+  const resultScores = [];
+  for (let i = 0; i < numOffers; i++) {
+    const val = resultMemory[(outScoresPtr / 8) + i];
+    resultScores.push(val === -1.0 ? null : val);
+  }
+
+  instance.dealloc(scoresPtr, totalScores);
+  instance.dealloc(maxScoresPtr, totalScores);
+  instance.dealloc(weightsPtr, totalScores);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return resultScores;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

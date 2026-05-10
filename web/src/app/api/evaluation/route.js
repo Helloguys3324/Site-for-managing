@@ -1,8 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
-
-import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoresBatchWasm, detectAbnormallyLowWasm, rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
 // Fisher-Yates shuffle seeded by evaluator_id — blind evaluation protocol (§5.4)
 // Deterministic per evaluator: same evaluator always sees same shuffled order
@@ -68,19 +66,29 @@ export async function GET(request) {
         .filter(Boolean),
     );
 
-    // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    // Group scores by offer_id to avoid repeated filtering O(N^2)
+    const scoresByOfferId = new Map();
+    for (const score of scores) {
+      if (!scoresByOfferId.has(score.offer_id)) {
+        scoresByOfferId.set(score.offer_id, []);
+      }
+      scoresByOfferId.get(score.offer_id).push(score);
+    }
+
+    // Prepare data for batch WASM WSM score calculation
+    const allScoresDataArray = offers.map(offer => scoresByOfferId.get(offer.id) || []);
+    const wsmScores = await calculateWsmScoresBatchWasm(allScoresDataArray);
+
+    const evaluated = offers.map((offer, index) => {
+      const offerScores = scoresByOfferId.get(offer.id) || [];
+      const total_score = offerScores.length ? wsmScores[index] : null;
       return {
         ...offer,
         scores: offerScores,
         total_score,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

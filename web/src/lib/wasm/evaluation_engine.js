@@ -10,7 +10,7 @@ export async function loadWasm() {
   if (wasmPromise) return wasmPromise;
 
   wasmPromise = (async () => {
-    // Next.js fix: load from project root to bypass webpack magic
+    // Next.js/Vite fix: load from project root to bypass webpack/bundler magic
     const wasmPath = path.resolve(process.cwd(), "src/lib/wasm/evaluation_engine.wasm");
     const wasmBuffer = fs.readFileSync(wasmPath);
 
@@ -46,7 +46,76 @@ export async function calculateWsmScoreWasm(scoresData) {
   instance.dealloc(maxScoresPtr, len);
   instance.dealloc(weightsPtr, len);
 
-  return result;
+  return result === -1.0 ? null : result;
+}
+
+export async function calculateWsmScoresBatchWasm(allScoresDataArray) {
+  const instance = await loadWasm();
+  const numOffers = allScoresDataArray.length;
+  if (numOffers === 0) return [];
+
+  let totalLen = 0;
+  const lengths = new Float64Array(numOffers);
+
+  for (let i = 0; i < numOffers; i++) {
+    const len = allScoresDataArray[i].length;
+    lengths[i] = len;
+    totalLen += len;
+  }
+
+  if (totalLen === 0) return new Array(numOffers).fill(null);
+
+  const scoresArray = new Float64Array(totalLen);
+  const maxScoresArray = new Float64Array(totalLen);
+  const weightsArray = new Float64Array(totalLen);
+
+  let currentOffset = 0;
+  for (let i = 0; i < numOffers; i++) {
+    const scoresData = allScoresDataArray[i];
+    for (let j = 0; j < scoresData.length; j++) {
+      const s = scoresData[j];
+      scoresArray[currentOffset + j] = parseFloat(s.score);
+      maxScoresArray[currentOffset + j] = parseFloat(s.max_score);
+      weightsArray[currentOffset + j] = parseFloat(s.weight);
+    }
+    currentOffset += scoresData.length;
+  }
+
+  const scoresPtr = instance.alloc(totalLen);
+  const maxScoresPtr = instance.alloc(totalLen);
+  const weightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memoryF64 = new Float64Array(instance.memory.buffer);
+
+  memoryF64.set(scoresArray, scoresPtr / 8);
+  memoryF64.set(maxScoresArray, maxScoresPtr / 8);
+  memoryF64.set(weightsArray, weightsPtr / 8);
+  memoryF64.set(lengths, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const results = [];
+  for (let i = 0; i < numOffers; i++) {
+    const score = memoryF64[(outScoresPtr / 8) + i];
+    results.push(score === -1.0 ? null : score);
+  }
+
+  instance.dealloc(scoresPtr, totalLen);
+  instance.dealloc(maxScoresPtr, totalLen);
+  instance.dealloc(weightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return results;
 }
 
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
@@ -105,20 +174,16 @@ export async function rankOffersWasm(evaluatedOffers) {
   }
 
   // Handle reference_number tie-breaker
-  for(let i = 0; i < len - 1; i++) {
-      if (
-          resultOffers[i].total_score === resultOffers[i+1].total_score &&
-          parseFloat(resultOffers[i].total_price || 0) === parseFloat(resultOffers[i+1].total_price || 0) &&
-          new Date(resultOffers[i].submitted_at).getTime() === new Date(resultOffers[i+1].submitted_at).getTime()
-      ) {
-          if ((resultOffers[i].reference_number || "").localeCompare(resultOffers[i+1].reference_number || "") > 0) {
-              const tmp = resultOffers[i];
-              resultOffers[i] = resultOffers[i+1];
-              resultOffers[i+1] = tmp;
-              if (i > 0) i -= 2;
-          }
-      }
-  }
+  resultOffers.sort((a, b) => {
+    if (
+      a.total_score === b.total_score &&
+      parseFloat(a.total_price || 0) === parseFloat(b.total_price || 0) &&
+      new Date(a.submitted_at).getTime() === new Date(b.submitted_at).getTime()
+    ) {
+      return (a.reference_number || "").localeCompare(b.reference_number || "");
+    }
+    return 0; // Maintain WASM sorted order for other elements
+  });
 
   instance.dealloc(scoresPtr, len);
   instance.dealloc(pricesPtr, len);

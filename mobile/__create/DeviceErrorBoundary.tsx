@@ -2,12 +2,13 @@ import { SplashScreen } from 'expo-router/build/exports';
 import * as Updates from 'expo-updates';
 import React, { type ReactNode, useCallback, useEffect } from 'react';
 import { Platform, View } from 'react-native';
+type ErrorBoundaryState = { hasError: boolean; error: unknown | null; sentLogs: boolean };
 import { serializeError } from 'serialize-error';
+
 import { Button, SharedErrorBoundary } from './SharedErrorBoundary';
 import { reportErrorToRemote } from './report-error-to-remote';
 import { getTestFlightLogger } from './testflight-logger';
 
-type ErrorBoundaryState = { hasError: boolean; error: unknown | null; sentLogs: boolean };
 
 const DeviceErrorBoundary = ({
   sentLogs,
@@ -60,7 +61,7 @@ export class DeviceErrorBoundaryWrapper extends React.Component<
     this.setState({ error });
     const logger = getTestFlightLogger();
     if (logger) {
-      const serialized = serializeError(error);
+      const serialized = serializeError(error) as Record<string, unknown>;
       logger.logError(`[ERROR_BOUNDARY] ${serialized.message ?? JSON.stringify(serialized)}`);
     }
     reportErrorToRemote({ error })

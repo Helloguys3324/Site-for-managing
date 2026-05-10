@@ -430,7 +430,7 @@ export const AlertModal = () => {
 };
 
 const styling = (userInterfaceStyle: string) =>
-	// @ts-expect-error - outlineStyle is for web only
+	// @ts-ignore - outlineStyle is for web only
 	StyleSheet.create({
 		container: {
 			flex: 1,
@@ -439,6 +439,7 @@ const styling = (userInterfaceStyle: string) =>
 			backgroundColor: 'rgba(0,0,0,0.2)',
 		},
 		content: {
+			// @ts-ignore - backdropFilter is valid on web
 			backdropFilter: 'blur(20px)',
 			borderRadius: 12,
 			width: 244,

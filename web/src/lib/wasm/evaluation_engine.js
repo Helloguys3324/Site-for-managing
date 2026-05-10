@@ -49,6 +49,73 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(offersScores) {
+  const instance = await loadWasm();
+  const numOffers = offersScores.length;
+  if (numOffers === 0) return [];
+
+  // Flatten the scores
+  const flatScores = [];
+  const flatMaxScores = [];
+  const flatWeights = [];
+  const lengths = [];
+
+  for (const offerScores of offersScores) {
+    lengths.push(offerScores.length);
+    for (const s of offerScores) {
+      flatScores.push(parseFloat(s.score));
+      flatMaxScores.push(parseFloat(s.max_score));
+      flatWeights.push(parseFloat(s.weight));
+    }
+  }
+
+  const totalLen = flatScores.length;
+  if (totalLen === 0) {
+    return Array(numOffers).fill(0); // If no scores exist at all, return zeros or handle differently
+  }
+
+  const scoresArray = new Float64Array(flatScores);
+  const maxScoresArray = new Float64Array(flatMaxScores);
+  const weightsArray = new Float64Array(flatWeights);
+  const lengthsArray = new Float64Array(lengths);
+
+  const scoresPtr = instance.alloc(totalLen);
+  const maxScoresPtr = instance.alloc(totalLen);
+  const weightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memoryF64 = new Float64Array(instance.memory.buffer);
+  memoryF64.set(scoresArray, scoresPtr / 8);
+  memoryF64.set(maxScoresArray, maxScoresPtr / 8);
+  memoryF64.set(weightsArray, weightsPtr / 8);
+  memoryF64.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    totalLen,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const resultScores = [];
+  for (let i = 0; i < numOffers; i++) {
+    const score = memoryF64[(outScoresPtr / 8) + i];
+    resultScores.push(score === -1.0 ? null : score);
+  }
+
+  instance.dealloc(scoresPtr, totalLen);
+  instance.dealloc(maxScoresPtr, totalLen);
+  instance.dealloc(weightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
+
+  return resultScores;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

@@ -50,19 +50,24 @@ export async function PATCH(request, { params }) {
 
   try {
     const userRows =
-      await sql`SELECT role FROM auth_users WHERE id = ${session.user.id}`;
+      await sql`SELECT org_id, role FROM auth_users WHERE id = ${session.user.id}`;
     const user = userRows[0];
-    if (
-      !["admin", "procurement_officer", "contract_manager"].includes(user.role)
-    ) {
-      return Response.json({ error: "Forbidden" }, { status: 403 });
-    }
 
     const contractRows =
       await sql`SELECT * FROM contracts WHERE id = ${params.id}`;
     if (!contractRows.length)
       return Response.json({ error: "Not found" }, { status: 404 });
     const contract = contractRows[0];
+
+    const tenderRows = await sql`SELECT org_id FROM tenders WHERE id = ${contract.tender_id}`;
+    const tender = tenderRows[0];
+
+    if (
+      !["admin", "procurement_officer", "contract_manager"].includes(user.role) ||
+      (user.role !== "admin" && tender?.org_id !== user.org_id)
+    ) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const body = await request.json();
     const { action, value, start_date, end_date } = body;

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Star, CheckCircle2, AlertCircle } from "lucide-react";
 import Button from "@/components/shared/Button";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,17 @@ export default function ScoringForm({
     }
   };
 
+  // O(1) lookup map to avoid O(N^2) lookups inside the criteria mapping loop
+  const existingScoreMap = useMemo(() => {
+    const map = new Map();
+    if (selectedOffer?.scores) {
+      for (const s of selectedOffer.scores) {
+        if (s.evaluator_id === currentUserId) map.set(s.criteria_id, s);
+      }
+    }
+    return map;
+  }, [selectedOffer?.scores, currentUserId]);
+
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5">
       <div className="flex items-center gap-2">
@@ -85,9 +96,7 @@ export default function ScoringForm({
       {selectedOfferId && criteria.length > 0 && (
         <div className="space-y-4">
           {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
-            );
+            const existing = existingScoreMap.get(c.id);
             const val = scores[c.id] ?? existing?.score ?? "";
             const pct =
               val !== ""

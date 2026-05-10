@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
 import {
@@ -78,6 +78,22 @@ export default function EvaluatePage({ params }) {
   const ranking = data?.ranking || [];
   const criteria = data?.criteria || [];
   const anomalyCount = data?.anomaly_count || 0;
+
+  // O(1) lookup map to avoid O(N^2) lookups inside the criteria mapping loop
+  const selectedOfferObj = useMemo(() => {
+    if (!selectedOffer || !offers) return null;
+    return offers.find((o) => o.id === selectedOffer);
+  }, [offers, selectedOffer]);
+
+  const existingScoreMap = useMemo(() => {
+    const map = new Map();
+    if (selectedOfferObj?.scores) {
+      for (const s of selectedOfferObj.scores) {
+        if (s.evaluator_id === user?.id) map.set(s.criteria_id, s);
+      }
+    }
+    return map;
+  }, [selectedOfferObj?.scores, user?.id]);
 
   if (isLoading) {
     return (
@@ -231,12 +247,7 @@ export default function EvaluatePage({ params }) {
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
               {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
+                const existingScore = existingScoreMap.get(c.id);
                 return (
                   <div
                     key={c.id}

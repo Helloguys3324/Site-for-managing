@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
+import { useMemo } from "react";
 import {
   ArrowLeft,
   AlertTriangle,
@@ -78,6 +79,21 @@ export default function EvaluatePage({ params }) {
   const ranking = data?.ranking || [];
   const criteria = data?.criteria || [];
   const anomalyCount = data?.anomaly_count || 0;
+
+  const eligibleOffers = useMemo(() => offers.filter((o) => !["draft", "withdrawn"].includes(o.status)), [offers]);
+  const selectedOfferObj = useMemo(() => eligibleOffers.find((o) => o.id === selectedOffer), [eligibleOffers, selectedOffer]);
+
+  const existingScoresMap = useMemo(() => {
+    const map = new Map();
+    if (selectedOfferObj?.scores) {
+      for (const score of selectedOfferObj.scores) {
+        if (score.evaluator_id === user?.id) {
+          map.set(score.criteria_id, score);
+        }
+      }
+    }
+    return map;
+  }, [selectedOfferObj, user?.id]);
 
   if (isLoading) {
     return (
@@ -217,8 +233,7 @@ export default function EvaluatePage({ params }) {
               }}
             >
               <option value="">Choose an offer to score...</option>
-              {offers
-                .filter((o) => !["draft", "withdrawn"].includes(o.status))
+              {eligibleOffers
                 .map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.bidder_org_name} — {formatCurrency(o.total_price)} (
@@ -231,12 +246,7 @@ export default function EvaluatePage({ params }) {
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
               {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
+                const existingScore = existingScoresMap.get(c.id);
                 return (
                   <div
                     key={c.id}

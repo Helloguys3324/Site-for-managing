@@ -56,7 +56,10 @@ export async function PATCH(request, { params }) {
       return Response.json({ error: "Not found" }, { status: 404 });
     const tender = tenderRows[0];
 
-    if (!["admin", "procurement_officer"].includes(user.role)) {
+    if (
+      !["admin", "procurement_officer"].includes(user.role) ||
+      (user.role !== "admin" && tender.org_id !== user.org_id)
+    ) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 

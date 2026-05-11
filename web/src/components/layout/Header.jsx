@@ -149,7 +149,7 @@ export default function Header({ onMenuClick }) {
           </div>
           <div className="hidden sm:block text-left">
             <div className="text-sm font-medium text-slate-800 leading-none">
-              {user?.name || user?.email?.split("@")[0]}
+              {user?.org_name || user?.name || user?.email?.split("@")[0]}
             </div>
             <div className="text-xs text-slate-400 capitalize leading-none mt-0.5">
               {user?.role?.replace(/_/g, " ")}
@@ -161,7 +161,12 @@ export default function Header({ onMenuClick }) {
         {showUser && (
           <div className="absolute right-0 top-full mt-2 w-52 bg-white/95 border border-slate-200 rounded-2xl shadow-[0_1px_0_rgba(255,255,255,0.75)_inset,0_18px_38px_rgba(15,23,42,0.16)] overflow-hidden z-50 backdrop-blur">
             <div className="px-4 py-3 border-b border-slate-100">
-              <div className="text-sm font-medium text-slate-800">
+              {user?.org_name && (
+                <div className="text-sm font-semibold text-slate-800 leading-tight">
+                  {user.org_name}
+                </div>
+              )}
+              <div className={`text-xs mt-0.5 ${user?.org_name ? "text-slate-500" : "text-sm font-medium text-slate-800"}`}>
                 {user?.name || "User"}
               </div>
               <div className="text-xs text-slate-400 mt-0.5">{user?.email}</div>

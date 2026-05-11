@@ -121,7 +121,7 @@ export default function ActivityFeed({ maxItems = 8 }) {
                   {config.label}
                 </div>
                 <div className="text-sm text-slate-500 mt-0.5">
-                  {entry.user_email || "System"}
+                  {entry.org_name || entry.user_name || entry.user_email || "System"}
                   {" · "}
                   {entry.entity_type}
                 </div>

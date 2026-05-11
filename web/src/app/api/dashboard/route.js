@@ -33,9 +33,12 @@ export async function GET() {
         sql`SELECT COUNT(*) as total,
                  COALESCE(SUM(value),0) as total_value
           FROM contracts WHERE status = 'active'`,
-        sql`SELECT al.action, al.entity_type, al.entity_id, al.timestamp, au.email as user_email, au.role as user_role
+        sql`SELECT al.action, al.entity_type, al.entity_id, al.timestamp,
+                 au.email as user_email, au.name as user_name, au.role as user_role,
+                 o.name as org_name
           FROM audit_logs al
           LEFT JOIN auth_users au ON al.user_id = au.id
+          LEFT JOIN organizations o ON au.org_id = o.id
           ORDER BY al.timestamp DESC LIMIT 10`,
       ]);
 

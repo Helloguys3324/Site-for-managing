@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
 import { notifyUsers } from "@/app/api/utils/notifications";
+import { getTender, isMTenderEnabled } from "@/lib/mtender/repository.js";
 
 const VALID_TRANSITIONS = {
   draft: ["published", "cancelled"],
@@ -14,11 +15,24 @@ const VALID_TRANSITIONS = {
 };
 
 export async function GET(request, { params }) {
-  const session = await auth();
-  if (!session)
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-
   try {
+    // ── MTender mode: fetch by OCID ────────────────────────────────────
+    if (isMTenderEnabled()) {
+      const tender = await getTender(params.id);
+      if (tender) {
+        return Response.json({
+          ...tender,
+          criteria: Array.isArray(tender.criteria) ? tender.criteria : [],
+        });
+      }
+      return Response.json({ error: "Tender not found in MTender" }, { status: 404 });
+    }
+
+    // ── Original DB mode ───────────────────────────────────────────────
+    const session = await auth();
+    if (!session)
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+
     const rows = await sql`
       SELECT t.*, o.name as org_name
       FROM tenders t
@@ -45,6 +59,13 @@ export async function PATCH(request, { params }) {
   const session = await auth();
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+  if (isMTenderEnabled()) {
+    return Response.json(
+      { error: "MTender tenders are read-only in this app" },
+      { status: 405 },
+    );
+  }
 
   try {
     const userRows =

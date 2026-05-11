@@ -23,7 +23,11 @@ export default function KpiCards({ stats, isLoading, userRole }) {
       label: "Total Planned Value",
       value: isLoading
         ? "—"
-        : formatCurrency(stats?.tenders?.total_value, true),
+        : formatCurrency(
+            stats?.tenders?.total_value,
+            true,
+            stats?.tenders?.currency,
+          ),
       sub: `${stats?.tenders?.total || 0} tenders`,
       icon: TrendingUp,
       color: "text-emerald-600",
@@ -49,7 +53,11 @@ export default function KpiCards({ stats, isLoading, userRole }) {
       label: "Active Contracts",
       value: isLoading ? "—" : String(stats?.contracts?.total || 0),
       sub:
-        formatCurrency(stats?.contracts?.total_value, true) + " active value",
+        formatCurrency(
+          stats?.contracts?.total_value,
+          true,
+          stats?.contracts?.currency || stats?.tenders?.currency,
+        ) + " active value",
       icon: FileSignature,
       color: "text-purple-600",
       bg: "bg-purple-50",

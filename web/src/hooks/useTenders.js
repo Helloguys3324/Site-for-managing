@@ -1,28 +1,50 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { buildQueryString } from "@/lib/utils";
 
 /**
  * useTenders — fetch paginated/filtered list of tenders.
+ * Supports both traditional page-based and MTender offset-based pagination.
  */
-export function useTenders(filters = {}) {
+export function useTenders(filters = {}, options = {}) {
   return useQuery({
     queryKey: ["tenders", filters],
     queryFn: async () => {
       const res = await fetch(`/api/tenders${buildQueryString(filters)}`);
       if (!res.ok) throw new Error("Failed to fetch tenders");
-      return res.json(); // { items: [] }
+      return res.json(); // { items: [], total, offset?, source? }
     },
+    ...options,
   });
 }
 
 /**
- * useTender — fetch a single tender by ID with lots, criteria, documents.
+ * useInfiniteTenders — infinite scrolling / "Load More" support
+ * for MTender's offset-based pagination.
+ */
+export function useInfiniteTenders(filters = {}, options = {}) {
+  return useInfiniteQuery({
+    queryKey: ["tenders-infinite", filters],
+    queryFn: async ({ pageParam }) => {
+      const params = { ...filters };
+      if (pageParam) params.offset = pageParam;
+      const res = await fetch(`/api/tenders${buildQueryString(params)}`);
+      if (!res.ok) throw new Error("Failed to fetch tenders");
+      return res.json();
+    },
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => lastPage.offset || undefined,
+    ...options,
+  });
+}
+
+/**
+ * useTender — fetch a single tender by ID (or OCID for MTender).
  */
 export function useTender(id) {
   return useQuery({
     queryKey: ["tender", id],
     queryFn: async () => {
-      const res = await fetch(`/api/tenders/${id}`);
+      const res = await fetch(`/api/tenders/${encodeURIComponent(id)}`);
       if (!res.ok) throw new Error("Failed to fetch tender");
       return res.json();
     },

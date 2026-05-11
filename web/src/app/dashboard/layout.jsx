@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import useUser from "@/utils/useUser";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
+import "./dashboard-ios.css";
 
 function DashboardLayout({ children }) {
   const { data: user, loading } = useUser();
@@ -81,7 +82,7 @@ function DashboardLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--surface-bg)]">
+    <div className="dashboard-shell min-h-screen bg-[var(--surface-bg)]">
       {/* Sidebar */}
       <div className="print:hidden">
         <Sidebar
@@ -102,7 +103,7 @@ function DashboardLayout({ children }) {
         </div>
 
         {/* Page content */}
-        <main className="p-4 sm:p-6 max-w-7xl mx-auto animate-fade-in">
+        <main className="dashboard-main p-4 sm:p-6 max-w-7xl mx-auto animate-fade-in">
           {children}
         </main>
       </div>

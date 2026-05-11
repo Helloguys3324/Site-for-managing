@@ -1,12 +1,20 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
+import { getDashboardStats, isMTenderEnabled } from "@/lib/mtender/repository.js";
 
 export async function GET() {
-  const session = await auth();
-  if (!session)
-    return Response.json({ error: "Unauthorized" }, { status: 401 });
-
   try {
+    // ── MTender mode ──────────────────────────────────────────────────
+    if (isMTenderEnabled()) {
+      const stats = await getDashboardStats();
+      if (stats) return Response.json(stats);
+      // Fall through to DB if MTender fails
+    }
+
+    // ── Original DB mode ──────────────────────────────────────────────
+    const session = await auth();
+    if (!session)
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
     const userRows =
       await sql`SELECT org_id, role FROM auth_users WHERE id = ${session.user.id}`;
     const user = userRows[0];

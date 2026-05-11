@@ -35,7 +35,7 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-blue-50/60 disabled:opacity-40"
         >
           <ChevronLeft size={16} />
         </button>
@@ -51,7 +51,7 @@ export default function Pagination({
             <button
               key={p}
               onClick={() => onPageChange(p)}
-              className={`min-w-[36px] h-9 rounded-lg text-sm font-medium transition-colors ${p === page ? "bg-blue-600 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+              className={`min-w-[36px] h-9 rounded-xl text-sm font-semibold transition-all ${p === page ? "bg-gradient-to-b from-[#2f97ff] to-[#0a84ff] border border-[#0067c8] text-white shadow-[0_1px_0_rgba(255,255,255,0.24)_inset,0_10px_20px_rgba(10,132,255,0.27)]" : "border border-slate-200 text-slate-700 hover:bg-blue-50/60"}`}
             >
               {p}
             </button>
@@ -60,7 +60,7 @@ export default function Pagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+          className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-blue-50/60 disabled:opacity-40"
         >
           <ChevronRight size={16} />
         </button>

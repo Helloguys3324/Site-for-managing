@@ -1,5 +1,9 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
+import {
+  isMTenderEnabled,
+  searchTenders as searchMtenderTenders,
+} from "@/lib/mtender/repository.js";
 
 export async function GET(request) {
   const session = await auth();
@@ -18,16 +22,21 @@ export async function GET(request) {
 
     // Search tenders
     if (type === "all" || type === "tenders") {
-      const tenders = await sql(
-        `SELECT 'tender' as type, t.id, t.title, t.status, t.reference_number,
-                t.estimated_value, t.submission_deadline, o.name as org_name
-         FROM tenders t
-         JOIN organizations o ON t.org_id = o.id
-         WHERE t.title ILIKE $1 OR t.description ILIKE $1
-         ORDER BY t.created_at DESC LIMIT 10`,
-        [pattern],
-      );
-      results.push(...tenders);
+      if (isMTenderEnabled()) {
+        const mtenderResults = await searchMtenderTenders(q);
+        results.push(...mtenderResults.results);
+      } else {
+        const tenders = await sql(
+          `SELECT 'tender' as type, t.id, t.title, t.status, t.reference_number,
+                  t.estimated_value, t.submission_deadline, o.name as org_name
+           FROM tenders t
+           JOIN organizations o ON t.org_id = o.id
+           WHERE t.title ILIKE $1 OR t.description ILIKE $1
+           ORDER BY t.created_at DESC LIMIT 10`,
+          [pattern],
+        );
+        results.push(...tenders);
+      }
     }
 
     // Search plans

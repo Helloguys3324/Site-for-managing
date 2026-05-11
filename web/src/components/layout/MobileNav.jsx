@@ -128,14 +128,14 @@ export default function MobileNav({ open, onClose }) {
       {/* Drawer */}
       <div
         ref={drawerRef}
-        className="relative w-72 max-w-[80vw] h-full bg-white border-r border-slate-200 flex flex-col shadow-xl"
+        className="relative w-72 max-w-[80vw] h-full bg-white/95 border-r border-slate-200 flex flex-col shadow-[0_1px_0_rgba(255,255,255,0.75)_inset,0_24px_46px_rgba(15,23,42,0.22)] backdrop-blur"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
           <span className="text-xl font-bold text-blue-600">ProcureNet</span>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-xl hover:bg-blue-50 transition-colors"
           >
             <X size={18} className="text-slate-600" />
           </button>
@@ -152,7 +152,7 @@ export default function MobileNav({ open, onClose }) {
                 key={item.name}
                 href={item.href}
                 onClick={onClose}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${isActive ? "bg-blue-50 text-blue-600" : "text-slate-600 hover:bg-slate-50"}`}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${isActive ? "bg-blue-100/80 text-blue-700 border border-blue-200/80" : "text-slate-600 hover:bg-blue-50/60"}`}
               >
                 <item.icon size={18} />
                 {item.name}
@@ -166,13 +166,13 @@ export default function MobileNav({ open, onClose }) {
           <a
             href="/dashboard/settings"
             onClick={onClose}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-blue-50/60 transition-colors"
           >
             <Settings size={18} /> Settings
           </a>
           <a
             href="/account/logout"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 transition-colors"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-colors"
           >
             <LogOut size={18} /> Sign out
           </a>

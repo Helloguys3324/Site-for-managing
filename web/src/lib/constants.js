@@ -47,6 +47,55 @@ export const MILESTONE_STATUSES = [
   "overdue",
 ];
 
+// ─── OCDS / MTender Status Constants ──────────────────────────────────────────
+
+export const MTENDER_STATUSES = [
+  "planning", "planned", "active", "active.tendering", "active.enquiries",
+  "active.auction", "active.qualification", "active.awarded", "active.negotiation",
+  "active.preQualification", "active.standstill", "complete", "cancelled",
+  "unsuccessful", "withdrawn",
+];
+
+export const MTENDER_STATUS_LABELS = {
+  "planning": "Planning",
+  "planned": "Planned",
+  "active": "Active",
+  "active.tendering": "Open for Bids",
+  "active.enquiries": "Enquiry Period",
+  "active.auction": "Auction Active",
+  "active.qualification": "Under Evaluation",
+  "active.awarded": "Awarded",
+  "active.negotiation": "Under Negotiation",
+  "active.preQualification": "Pre-Qualification",
+  "active.standstill": "Standstill Period",
+  "complete": "Completed",
+  "cancelled": "Cancelled",
+  "unsuccessful": "Unsuccessful",
+  "withdrawn": "Withdrawn",
+};
+
+export const MTENDER_STATUS_TO_PROCURENET = {
+  "planning": "draft",
+  "planned": "published",
+  "active": "submission_open",
+  "active.tendering": "submission_open",
+  "active.enquiries": "submission_open",
+  "active.auction": "submission_open",
+  "active.qualification": "under_evaluation",
+  "active.awarded": "awarded",
+  "active.negotiation": "under_evaluation",
+  "active.preQualification": "submission_open",
+  "active.standstill": "awarded",
+  "complete": "completed",
+  "cancelled": "cancelled",
+  "unsuccessful": "cancelled",
+  "withdrawn": "cancelled",
+};
+
+export const PROCUREMENT_PHASES = [
+  "preparation", "tendering", "evaluation", "award", "closed",
+];
+
 /** @type {Record<string, string>} Tailwind class string per status */
 export const STATUS_BADGE_CLASSES = {
   // Tender

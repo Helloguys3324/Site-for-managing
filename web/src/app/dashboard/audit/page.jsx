@@ -157,7 +157,7 @@ export default function AuditPage() {
         </div>
       ) : (
         <div className="section-card animate-slide-up">
-          <div className="divide-y divide-slate-100">
+          <div className="space-y-3 p-3 dashboard-log-list">
             {logs.map((log) => {
               const colorClass = ACTION_COLORS[log.action] || "text-slate-600 bg-slate-100 border-slate-200";
               const isExpanded = expanded === log.id;
@@ -165,38 +165,38 @@ export default function AuditPage() {
               return (
                 <div
                   key={log.id}
-                  className={`transition-colors ${isExpanded ? "bg-slate-50" : "hover:bg-slate-50/50"}`}
+                  className={`dashboard-log-item ${isExpanded ? "dashboard-log-item--expanded" : ""}`}
                 >
                   <button
-                    className="w-full text-left px-5 py-4 flex items-center gap-4"
+                    className="w-full text-left px-5 py-4 md:py-5 flex items-center gap-4 md:gap-5"
                     onClick={() => setExpanded(isExpanded ? null : log.id)}
                   >
                     <span
-                      className={`px-2.5 py-1 rounded-md border text-[10px] font-bold shrink-0 font-mono tracking-wider ${colorClass}`}
+                      className={`dashboard-log-tag px-3 py-1.5 rounded-lg border text-[11px] font-bold shrink-0 font-mono tracking-wider ${colorClass}`}
                     >
                       {log.action}
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 flex-wrap mb-1">
-                        <span className="text-sm text-slate-900 font-semibold truncate">
+                        <span className="text-base text-slate-900 font-semibold truncate">
                           {log.user_email || "System Actor"}
                         </span>
                         {log.user_role && (
-                          <span className="badge bg-slate-100 text-slate-600">
+                          <span className="badge bg-slate-100 text-slate-600 border border-slate-200">
                             {humanize(log.user_role)}
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                        <span className="uppercase tracking-wider text-[10px]">{log.entity_type}</span>
+                      <div className="flex items-center gap-2 text-sm text-slate-500 font-medium">
+                        <span className="uppercase tracking-wider text-[11px]">{log.entity_type}</span>
                         <span className="text-slate-300">•</span>
-                        <span className="font-mono text-slate-400">{log.entity_id}</span>
+                        <span className="font-mono text-slate-400 text-[12px]">{log.entity_id}</span>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-slate-400 shrink-0 tabular-nums text-right">
+                    <span className="text-sm font-medium text-slate-400 shrink-0 tabular-nums text-right">
                       {formatDate(log.timestamp)}
                     </span>
-                    <div className="p-1 rounded bg-slate-100 text-slate-400 shrink-0 ml-2">
+                    <div className="p-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-500 shrink-0 ml-2 transition-transform duration-200">
                       {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </div>
                   </button>
@@ -204,12 +204,12 @@ export default function AuditPage() {
                   {isExpanded && (
                     <div className="px-5 pb-5 pt-1 grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
                       {log.old_values && (
-                        <div>
-                          <div className="text-[10px] font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                        <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4">
+                          <div className="text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-red-400" />
                             Previous State
                           </div>
-                          <pre className="text-xs bg-[#1e293b] rounded-xl p-4 overflow-x-auto text-red-200 font-mono shadow-inner border border-slate-800">
+                          <pre className="text-[12px] leading-6 bg-[#1e293b] rounded-xl p-4 overflow-x-auto text-red-200 font-mono shadow-inner border border-slate-800">
                             {JSON.stringify(
                               typeof log.old_values === "string"
                                 ? JSON.parse(log.old_values)
@@ -221,12 +221,12 @@ export default function AuditPage() {
                         </div>
                       )}
                       {log.new_values && (
-                        <div className={!log.old_values ? "md:col-span-2" : ""}>
-                          <div className="text-[10px] font-bold text-slate-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+                        <div className={`${!log.old_values ? "md:col-span-2" : ""} rounded-xl border border-slate-200/90 bg-slate-50/70 p-4`}>
+                          <div className="text-[11px] font-bold text-slate-500 mb-2 uppercase tracking-wider flex items-center gap-2">
                             <div className="w-2 h-2 rounded-full bg-emerald-400" />
                             New State
                           </div>
-                          <pre className="text-xs bg-[#1e293b] rounded-xl p-4 overflow-x-auto text-emerald-200 font-mono shadow-inner border border-slate-800">
+                          <pre className="text-[12px] leading-6 bg-[#1e293b] rounded-xl p-4 overflow-x-auto text-emerald-200 font-mono shadow-inner border border-slate-800">
                             {JSON.stringify(
                               typeof log.new_values === "string"
                                 ? JSON.parse(log.new_values)

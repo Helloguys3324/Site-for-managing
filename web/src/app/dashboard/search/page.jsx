@@ -173,7 +173,13 @@ export default function SearchPage() {
                           {result.estimated_value && (
                             <span className="flex items-center gap-1">
                               <span className="text-[10px] uppercase tracking-wider text-slate-400">Value:</span> 
-                              <span className="tabular-nums font-semibold text-slate-700">{formatCurrency(result.estimated_value)}</span>
+                              <span className="tabular-nums font-semibold text-slate-700">
+                                {formatCurrency(
+                                  result.estimated_value,
+                                  false,
+                                  result.currency,
+                                )}
+                              </span>
                             </span>
                           )}
                           {result.submission_deadline && (

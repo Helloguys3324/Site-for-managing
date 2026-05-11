@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
+import { formatCurrency, formatDate } from "@/lib/utils";
 import {
   ArrowLeft,
   Plus,
@@ -69,20 +70,6 @@ const ACTIONS = {
     },
   ],
 };
-
-const formatCurrency = (v) =>
-  new Intl.NumberFormat("en-EU", { style: "currency", currency: "EUR" }).format(
-    v || 0,
-  );
-
-const formatDate = (d) =>
-  d
-    ? new Date(d).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "—";
 
 export default function TenderDetailPage({ params }) {
   const { data: user } = useUser();
@@ -210,16 +197,20 @@ export default function TenderDetailPage({ params }) {
   });
 
   const canManage = ["admin", "procurement_officer"].includes(user?.role);
+  const isExternalTender = tender?._source === "mtender";
+  const canManageMutableTender = canManage && !isExternalTender;
   const isDraft = tender?.status === "draft";
   const currentActions = (ACTIONS[tender?.status] || []).filter(
-    () => canManage,
+    () => canManageMutableTender,
   );
   const totalCriteriaWeight =
     tender?.criteria?.reduce((s, c) => s + parseFloat(c.weight), 0) || 0;
 
   const isBidder = user?.role === "bidder";
   const canBid =
-    isBidder && ["published", "submission_open"].includes(tender?.status);
+    isBidder &&
+    !isExternalTender &&
+    ["published", "submission_open"].includes(tender?.status);
 
   if (isLoading) {
     return (
@@ -266,6 +257,11 @@ export default function TenderDetailPage({ params }) {
           {createOfferError}
         </div>
       )}
+      {isExternalTender && (
+        <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 text-sm">
+          This is a live MTender record. Editing and offer submission are disabled in read-only mode.
+        </div>
+      )}
       {canBid && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex items-center justify-between gap-4">
           <div>
@@ -292,7 +288,11 @@ export default function TenderDetailPage({ params }) {
         {[
           {
             label: "Estimated Value",
-            value: formatCurrency(tender?.estimated_value),
+            value: formatCurrency(
+              tender?.estimated_value,
+              false,
+              tender?.currency,
+            ),
             icon: Euro,
           },
           {
@@ -359,7 +359,7 @@ export default function TenderDetailPage({ params }) {
                 {transition.isPending ? "Processing..." : a.label}
               </button>
             ))}
-            {canManage &&
+            {canManageMutableTender &&
               !["completed", "cancelled"].includes(tender?.status) && (
                 <button
                   onClick={() => transition.mutate("cancel")}
@@ -416,7 +416,7 @@ export default function TenderDetailPage({ params }) {
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-semibold text-slate-900">Tender Lots</h2>
         </div>
-        {isDraft && canManage && (
+        {isDraft && canManageMutableTender && (
           <div className="p-5 border-b border-slate-100 bg-slate-50">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input
@@ -440,7 +440,7 @@ export default function TenderDetailPage({ params }) {
                   type="number"
                   min="0"
                   className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                  placeholder="Value (€)"
+                  placeholder="Value"
                   value={newLot.value}
                   onChange={(e) =>
                     setNewLot({ ...newLot, value: e.target.value })
@@ -474,7 +474,9 @@ export default function TenderDetailPage({ params }) {
                 <th className="px-5 py-3 text-right font-medium text-slate-600">
                   Value
                 </th>
-                {isDraft && canManage && <th className="px-5 py-3"></th>}
+                  {isDraft && canManageMutableTender && (
+                    <th className="px-5 py-3"></th>
+                  )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -487,9 +489,15 @@ export default function TenderDetailPage({ params }) {
                     {lot.description || "—"}
                   </td>
                   <td className="px-5 py-4 text-right font-semibold text-slate-800">
-                    {lot.value ? formatCurrency(lot.value) : "—"}
+                    {lot.value
+                      ? formatCurrency(
+                          lot.value,
+                          false,
+                          lot.currency || tender?.currency,
+                        )
+                      : "—"}
                   </td>
-                  {isDraft && canManage && (
+                  {isDraft && canManageMutableTender && (
                     <td className="px-5 py-4 text-right">
                       <button
                         onClick={() => deleteLot.mutate(lot.id)}
@@ -516,7 +524,7 @@ export default function TenderDetailPage({ params }) {
             Weight: {totalCriteriaWeight.toFixed(0)}% / 100%
           </span>
         </div>
-        {isDraft && canManage && (
+        {isDraft && canManageMutableTender && (
           <div className="p-5 border-b border-slate-100 bg-slate-50">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               <input
@@ -578,7 +586,9 @@ export default function TenderDetailPage({ params }) {
                 <th className="px-5 py-3 text-right font-medium text-slate-600">
                   Max Score
                 </th>
-                {isDraft && canManage && <th className="px-5 py-3"></th>}
+                {isDraft && canManageMutableTender && (
+                  <th className="px-5 py-3"></th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -600,7 +610,7 @@ export default function TenderDetailPage({ params }) {
                   <td className="px-5 py-4 text-right text-slate-500">
                     {c.max_score}
                   </td>
-                  {isDraft && canManage && (
+                  {isDraft && canManageMutableTender && (
                     <td className="px-5 py-4 text-right">
                       <button
                         onClick={() => deleteCriteria.mutate(c.id)}

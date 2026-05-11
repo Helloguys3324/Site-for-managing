@@ -1,7 +1,38 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
+import { getTender, isMTenderEnabled } from "@/lib/mtender/repository.js";
+
+export async function GET(request, { params }) {
+  try {
+    if (isMTenderEnabled()) {
+      const tender = await getTender(params.id);
+      if (!tender) {
+        return Response.json({ error: "Tender not found" }, { status: 404 });
+      }
+      return Response.json({ items: tender.lots || [] });
+    }
+
+    const session = await auth();
+    if (!session)
+      return Response.json({ error: "Unauthorized" }, { status: 401 });
+
+    const rows =
+      await sql`SELECT * FROM tender_lots WHERE tender_id = ${params.id} ORDER BY created_at`;
+    return Response.json({ items: rows });
+  } catch (err) {
+    console.error(err);
+    return Response.json({ error: "Failed to fetch lots" }, { status: 500 });
+  }
+}
 
 export async function POST(request, { params }) {
+  if (isMTenderEnabled()) {
+    return Response.json(
+      { error: "MTender tenders are read-only in this app" },
+      { status: 405 },
+    );
+  }
+
   const session = await auth();
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401 });
@@ -31,6 +62,13 @@ export async function POST(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
+  if (isMTenderEnabled()) {
+    return Response.json(
+      { error: "MTender tenders are read-only in this app" },
+      { status: 405 },
+    );
+  }
+
   const session = await auth();
   if (!session)
     return Response.json({ error: "Unauthorized" }, { status: 401 });

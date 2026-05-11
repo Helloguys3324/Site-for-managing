@@ -10,11 +10,11 @@
  * @param {number|string|null} value
  * @param {boolean} compact — use compact notation (1.2M instead of 1,200,000)
  */
-export function formatCurrency(value, compact = false) {
+export function formatCurrency(value, compact = false, currency = "EUR") {
   if (value === null || value === undefined || value === "") return "—";
   return new Intl.NumberFormat("en-EU", {
     style: "currency",
-    currency: "EUR",
+    currency: currency || "EUR",
     ...(compact
       ? { notation: "compact", maximumFractionDigits: 1 }
       : { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
@@ -87,6 +87,20 @@ export function daysUntil(date) {
   if (!date) return null;
   const ms = new Date(date) - new Date();
   return Math.round(ms / (1000 * 60 * 60 * 24));
+}
+
+/**
+ * Calculate duration in days between two dates.
+ * Returns a human-readable string like "14 days" or "3 months".
+ */
+export function calculateDuration(startDate, endDate) {
+  if (!startDate || !endDate) return "—";
+  const days = Math.abs(Math.round((new Date(endDate) - new Date(startDate)) / (1000 * 60 * 60 * 24)));
+  if (days < 1) return "< 1 day";
+  if (days === 1) return "1 day";
+  if (days < 30) return `${days} days`;
+  if (days < 365) return `${Math.round(days / 30)} months`;
+  return `${(days / 365).toFixed(1)} years`;
 }
 
 // ─── Strings ──────────────────────────────────────────────────────────────────

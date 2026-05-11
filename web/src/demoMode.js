@@ -485,6 +485,19 @@ function routeRequest(url, method) {
   return respond({ items: [], total: 0 });
 }
 
+function getDataSource() {
+  const source =
+    globalThis?.process?.env?.DATA_SOURCE ||
+    globalThis?.process?.env?.VITE_DATA_SOURCE ||
+    "demo";
+  return source;
+}
+
+function shouldBypassDemoFallback(url) {
+  if (getDataSource() !== "mtender") return false;
+  return url.includes("/api/tenders") || url.includes("/api/dashboard");
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Initialization
 // ═══════════════════════════════════════════════════════════════════════════
@@ -502,6 +515,10 @@ export function initDemoMode() {
 
     // Only intercept /api/ routes
     if (url.includes("/api/")) {
+      if (shouldBypassDemoFallback(url)) {
+        return originalFetch(input, init);
+      }
+
       try {
         // First, try the real backend
         const realResponse = await originalFetch(input, init);
@@ -534,4 +551,3 @@ export function initDemoMode() {
     "color: #64748b; font-size: 11px;"
   );
 }
-

@@ -1,13 +1,51 @@
 import sql from "@/app/api/utils/sql";
 import { auth } from "@/auth";
+import { listTenders, isMTenderEnabled } from "@/lib/mtender/repository.js";
 
 export async function GET(request) {
   try {
-    const session = await auth();
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
     const search = searchParams.get("search");
+    const offset = searchParams.get("offset");
+    const category = searchParams.get("category");
+    const procurement_method = searchParams.get("procurement_method");
+    const cpv_code = searchParams.get("cpv_code");
+    const date_from = searchParams.get("date_from");
+    const date_to = searchParams.get("date_to");
+    const min_value = searchParams.get("min_value");
+    const max_value = searchParams.get("max_value");
+    const limitRaw = Number(searchParams.get("limit"));
+    const limit =
+      Number.isFinite(limitRaw) && limitRaw > 0
+        ? Math.min(limitRaw, 500)
+        : undefined;
 
+    // ── MTender mode: proxy through the live OCDS API ──────────────────
+    if (isMTenderEnabled()) {
+      const result = await listTenders({
+        status,
+        search,
+        offset,
+        category,
+        procurement_method,
+        cpv_code,
+        date_from,
+        date_to,
+        min_value,
+        max_value,
+        limit,
+      });
+      return Response.json({
+        items: result.items,
+        total: result.total,
+        offset: result.offset,
+        source: "mtender",
+      });
+    }
+
+    // ── Original DB mode ───────────────────────────────────────────────
+    const session = await auth();
     let query = `
       SELECT t.*, o.name as org_name 
       FROM tenders t
@@ -42,7 +80,7 @@ export async function GET(request) {
     query += ` ORDER BY t.created_at DESC`;
 
     const tenders = await sql(query, params);
-    return Response.json({ items: tenders });
+    return Response.json({ items: tenders, total: tenders.length, source: "db" });
   } catch (err) {
     console.error("GET /api/tenders error:", err);
     return Response.json({ error: "Internal Server Error" }, { status: 500 });

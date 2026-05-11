@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { ArrowRight, BarChart3, CheckCircle2, FileCheck2, Gavel, LockKeyhole, Network, ShieldCheck } from "lucide-react";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import "./home-effects.css";
 
 const metrics = [
   ["12", "active procurement workflows"],
@@ -26,9 +28,72 @@ const audiences = [
   },
 ];
 
+const windStreams = Array.from({ length: 14 }, (_, index) => ({
+  id: `wind-${index}`,
+  top: 4 + ((index * 7.25) % 84),
+  delay: `${-(index * 1.1)}s`,
+  duration: `${10 + (index % 5) * 2.2}s`,
+  length: `${80 + (index % 6) * 30}px`,
+  opacity: (0.16 + (index % 4) * 0.08).toFixed(2),
+}));
+
+const atmosphereParticles = Array.from({ length: 24 }, (_, index) => ({
+  id: `particle-${index}`,
+  left: `${3 + ((index * 11.4) % 94)}%`,
+  top: `${6 + ((index * 17.3) % 82)}%`,
+  size: `${2 + (index % 4)}px`,
+  delay: `${-(index * 0.7)}s`,
+  duration: `${3.5 + (index % 5) * 1.1}s`,
+  opacity: (0.2 + (index % 4) * 0.15).toFixed(2),
+}));
+
 export default function Home() {
+  const sceneRef = useRef(null);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return undefined;
+
+    let frameId = 0;
+
+    const setInteractiveVars = (x, y) => {
+      const clampedX = Math.min(1, Math.max(0, x));
+      const clampedY = Math.min(1, Math.max(0, y));
+
+      scene.style.setProperty("--mx", clampedX.toFixed(4));
+      scene.style.setProperty("--my", clampedY.toFixed(4));
+      scene.style.setProperty("--shift-x", `${((clampedX - 0.5) * 34).toFixed(2)}px`);
+      scene.style.setProperty("--shift-y", `${((clampedY - 0.5) * 26).toFixed(2)}px`);
+      scene.style.setProperty("--tilt-x", `${((0.5 - clampedY) * 7.5).toFixed(2)}deg`);
+      scene.style.setProperty("--tilt-y", `${((clampedX - 0.5) * 9).toFixed(2)}deg`);
+    };
+
+    const handlePointerMove = (event) => {
+      const rect = scene.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+
+      if (frameId) cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(() => setInteractiveVars(x, y));
+    };
+
+    const handlePointerLeave = () => setInteractiveVars(0.5, 0.5);
+
+    handlePointerLeave();
+    scene.addEventListener("pointermove", handlePointerMove, { passive: true });
+    scene.addEventListener("pointerleave", handlePointerLeave);
+
+    return () => {
+      if (frameId) cancelAnimationFrame(frameId);
+      scene.removeEventListener("pointermove", handlePointerMove);
+      scene.removeEventListener("pointerleave", handlePointerLeave);
+    };
+  }, []);
+
   return (
-    <main className="min-h-screen bg-[#071013] text-slate-100">
+    <main ref={sceneRef} className="pro-home-root min-h-screen bg-[#071013] text-slate-100">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#071013]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a href="/" className="flex items-center gap-3">
@@ -54,19 +119,59 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
+      <section className="pro-home-hero relative overflow-hidden border-b border-white/10">
+        <div className="pro-home-backdrop" aria-hidden="true">
+          <div className="pro-home-glow pro-home-glow--one" />
+          <div className="pro-home-glow pro-home-glow--two" />
+          <div className="pro-home-glow pro-home-glow--three" />
+          <div className="pro-home-grid-lines" />
+        </div>
+
+        <div className="pro-home-wind-layer" aria-hidden="true">
+          {windStreams.map((stream) => (
+            <span
+              key={stream.id}
+              className="pro-home-wind-stream"
+              style={{
+                "--wind-top": `${stream.top}%`,
+                "--wind-delay": stream.delay,
+                "--wind-duration": stream.duration,
+                "--wind-length": stream.length,
+                "--wind-opacity": stream.opacity,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="pro-home-particles" aria-hidden="true">
+          {atmosphereParticles.map((particle) => (
+            <span
+              key={particle.id}
+              className="pro-home-particle"
+              style={{
+                "--particle-left": particle.left,
+                "--particle-top": particle.top,
+                "--particle-size": particle.size,
+                "--particle-delay": particle.delay,
+                "--particle-duration": particle.duration,
+                "--particle-opacity": particle.opacity,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
           <div className="flex flex-col justify-center">
-            <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-200">
+            <div className="pro-home-entry pro-home-entry--1 mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-200">
               <LockKeyhole size={15} /> Verified procurement workspace
             </div>
-            <h1 className="max-w-3xl text-4xl font-black leading-tight tracking-normal text-white sm:text-6xl">
+            <h1 className="pro-home-entry pro-home-entry--2 max-w-3xl text-4xl font-black leading-tight tracking-normal text-white sm:text-6xl">
               Procurement operations with verification, audit trails and live service APIs.
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
+            <p className="pro-home-entry pro-home-entry--3 mt-6 max-w-2xl text-lg leading-8 text-slate-300">
               A darker, sharper operating system for tenders, offers, contracts and reports. Built for teams that need trust before access.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="pro-home-entry pro-home-entry--4 mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 font-bold text-slate-950 hover:bg-emerald-300">
                 Create verified account <ArrowRight size={18} />
               </a>
@@ -77,8 +182,8 @@ export default function Home() {
           </div>
 
           <div className="relative">
-            <div className="rounded-2xl border border-white/10 bg-[#101a1f] p-3 shadow-2xl">
-              <div className="rounded-xl border border-white/10 bg-[#0b1418]">
+            <div className="pro-home-dashboard-shell pro-home-tilt rounded-2xl border border-white/10 bg-[#101a1f] p-3 shadow-2xl">
+              <div className="rounded-xl border border-white/10 bg-[#0b1418]/95">
                 <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
@@ -89,7 +194,7 @@ export default function Home() {
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-3">
                   {metrics.slice(0, 3).map(([value, label]) => (
-                    <div key={label} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                    <div key={label} className="pro-home-soft-float rounded-xl border border-white/10 bg-white/[0.03] p-4">
                       <div className="text-2xl font-black text-white">{value}</div>
                       <div className="mt-1 text-xs leading-5 text-slate-400">{label}</div>
                     </div>
@@ -106,7 +211,7 @@ export default function Home() {
                     </div>
                     <div className="space-y-3">
                       {["Cloud Infrastructure Services", "Medical Equipment Supply", "Cybersecurity Audit"].map((item, index) => (
-                        <div key={item} className="flex items-center justify-between rounded-lg bg-slate-950/70 px-3 py-3">
+                        <div key={item} className="flex items-center justify-between rounded-lg bg-slate-950/70 px-3 py-3 transition-colors hover:bg-slate-900/80">
                           <div className="text-sm text-slate-200">{item}</div>
                           <span className={index === 0 ? "text-emerald-300" : index === 1 ? "text-amber-200" : "text-sky-300"}>
                             <CheckCircle2 size={17} />
@@ -132,8 +237,12 @@ export default function Home() {
 
       <section id="platform" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="grid gap-4 md:grid-cols-3">
-          {audiences.map((item) => (
-            <article key={item.title} className="rounded-2xl border border-white/10 bg-[#101a1f] p-6">
+          {audiences.map((item, index) => (
+            <article
+              key={item.title}
+              className="pro-home-tilt rounded-2xl border border-white/10 bg-[#101a1f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/40 hover:shadow-[0_16px_45px_rgba(16,185,129,0.16)]"
+              style={{ animationDelay: `${index * 120}ms` }}
+            >
               <item.icon className="mb-5 text-emerald-300" size={28} />
               <h2 className="text-xl font-bold text-white">{item.title}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-400">{item.text}</p>
@@ -144,8 +253,8 @@ export default function Home() {
 
       <section id="security" className="border-y border-white/10 bg-[#0b1418]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4">
-          {metrics.map(([value, label]) => (
-            <div key={label}>
+          {metrics.map(([value, label], index) => (
+            <div key={label} className="pro-home-entry" style={{ animationDelay: `${index * 110}ms` }}>
               <div className="text-3xl font-black text-white">{value}</div>
               <div className="mt-2 text-sm text-slate-400">{label}</div>
             </div>
@@ -163,7 +272,11 @@ export default function Home() {
           </div>
           <div className="mt-8 grid gap-3 md:grid-cols-4">
             {["Plan", "Tender", "Evaluation", "Contract"].map((step, index) => (
-              <div key={step} className="rounded-xl border border-white/10 bg-slate-950/50 p-4">
+              <div
+                key={step}
+                className="pro-home-tilt rounded-xl border border-white/10 bg-slate-950/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/45"
+                style={{ animationDelay: `${index * 130}ms` }}
+              >
                 <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-sm font-black text-slate-950">
                   {index + 1}
                 </div>

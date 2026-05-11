@@ -7,7 +7,7 @@ function LogoutPage() {
   const handleSignOut = async () => {
     localStorage.setItem("mock_logged_out", "true");
     await signOut({
-      callbackUrl: user?.isAdmin ? "/admin" : "/account/signin",
+      callbackUrl: user?.role === "admin" ? "/admin" : "/account/signin",
       redirect: true,
     });
   };

@@ -119,6 +119,12 @@
   }
 
   :root[data-theme="dark"] .bg-white { background-color: var(--surface-card) !important; }
+  :root[data-theme="dark"] .bg-white\/95 { background-color: rgba(16, 26, 31, 0.95) !important; }
+  :root[data-theme="dark"] .bg-white\/90 { background-color: rgba(16, 26, 31, 0.90) !important; }
+  :root[data-theme="dark"] .bg-white\/85 { background-color: rgba(16, 26, 31, 0.85) !important; }
+  :root[data-theme="dark"] .bg-white\/80 { background-color: rgba(16, 26, 31, 0.80) !important; }
+  :root[data-theme="dark"] .bg-white\/75 { background-color: rgba(16, 26, 31, 0.75) !important; }
+  :root[data-theme="dark"] .bg-white\/70 { background-color: rgba(16, 26, 31, 0.70) !important; }
   :root[data-theme="dark"] .bg-slate-50 { background-color: var(--surface-bg) !important; }
   :root[data-theme="dark"] .bg-slate-100 { background-color: var(--surface-hover) !important; }
   :root[data-theme="dark"] .border-slate-100,
@@ -129,6 +135,14 @@
   :root[data-theme="dark"] .text-slate-700 { color: var(--text-primary) !important; }
   :root[data-theme="dark"] .text-slate-600,
   :root[data-theme="dark"] .text-slate-500 { color: var(--text-secondary) !important; }
+  
+  :root[data-theme="dark"] .hover\:bg-blue-50:hover { background-color: var(--surface-hover) !important; color: var(--text-primary) !important; }
+  :root[data-theme="dark"] .hover\:bg-blue-50\/45:hover { background-color: rgba(22, 36, 43, 0.45) !important; }
+  :root[data-theme="dark"] .hover\:bg-blue-50\/60:hover { background-color: rgba(22, 36, 43, 0.60) !important; }
+  :root[data-theme="dark"] .hover\:bg-slate-50:hover { background-color: var(--surface-hover) !important; }
+  :root[data-theme="dark"] .hover\:bg-slate-100:hover { background-color: var(--surface-active) !important; }
+  :root[data-theme="dark"] .hover\:text-blue-700:hover { color: var(--brand-400) !important; }
+  :root[data-theme="dark"] .hover\:text-slate-800:hover { color: var(--text-primary) !important; }
 
   input, textarea, select, button {
     @apply outline-none focus:outline-none;
@@ -199,11 +213,11 @@
   /* ── Sidebar nav link ───────────────────────────────────────────────── */
   .nav-link {
     @apply flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium
-           text-slate-600 transition-all duration-200
-           hover:bg-blue-50 hover:text-blue-700;
+           text-slate-600 dark:text-slate-400 transition-all duration-200
+           hover:bg-blue-50 dark:hover:bg-[#16242b] hover:text-blue-700 dark:hover:text-blue-400;
   }
   .nav-link.active {
-    @apply bg-blue-100/80 text-blue-700 shadow-sm border border-blue-200/80;
+    @apply bg-blue-100/80 dark:bg-[#1f333b] text-blue-700 dark:text-blue-400 shadow-sm border border-blue-200/80 dark:border-[#243640];
   }
 
   /* ── Card hover lift ────────────────────────────────────────────────── */
@@ -238,7 +252,7 @@
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2.5
            bg-blue-600 text-white rounded-xl text-sm font-semibold
-           border border-[#26426f]
+           border border-[#26426f] dark:border-[#152748]
            shadow-sm
            transition-all duration-200
            hover:-translate-y-0.5
@@ -247,31 +261,42 @@
     background: linear-gradient(180deg, #5c7eb8 0%, #3f67a8 100%);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 8px 18px rgba(43, 72, 118, 0.24);
   }
+  :root[data-theme="dark"] .btn-primary {
+    background: linear-gradient(180deg, #3a588b 0%, #224579 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2.5
-           bg-white text-slate-700 border border-slate-300 rounded-xl text-sm font-semibold
+           bg-white dark:bg-[#101a1f] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#243640] rounded-xl text-sm font-semibold
            shadow-sm transition-all duration-200
-           hover:bg-slate-50 hover:border-slate-300 hover:-translate-y-0.5
-           active:bg-slate-100;
+           hover:bg-slate-50 dark:hover:bg-[#16242b] hover:border-slate-300 dark:hover:border-slate-500 hover:-translate-y-0.5
+           active:bg-slate-100 dark:active:bg-[#1f333b];
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 8px 18px rgba(15, 23, 42, 0.08);
+  }
+  :root[data-theme="dark"] .btn-secondary {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 4px 12px rgba(0, 0, 0, 0.2);
   }
 
   .btn-danger {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2.5
            bg-red-600 text-white rounded-xl text-sm font-semibold
-           border border-[#7d343c]
+           border border-[#7d343c] dark:border-[#4d191d]
            shadow-sm transition-all duration-200
            hover:-translate-y-0.5;
     background: linear-gradient(180deg, #d86c72 0%, #c44d55 100%);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset, 0 8px 18px rgba(133, 52, 60, 0.2);
   }
+  :root[data-theme="dark"] .btn-danger {
+    background: linear-gradient(180deg, #ad4e53 0%, #8c2d32 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
 
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 px-3 py-2
-           text-slate-600 rounded-xl text-sm font-semibold
+           text-slate-600 dark:text-slate-400 rounded-xl text-sm font-semibold
            transition-all duration-200
-           hover:bg-blue-50 hover:text-blue-700;
+           hover:bg-blue-50 dark:hover:bg-[#1f333b] hover:text-blue-700 dark:hover:text-slate-200;
   }
 
   /* ── Input field ────────────────────────────────────────────────────── */

@@ -123,9 +123,9 @@ export async function POST(request) {
 
     const body = await request.json();
     const { offer_id, criteria_id, score } = body;
-    if (!offer_id || !criteria_id || score === undefined) {
+    if (!offer_id || !criteria_id || typeof score !== "number" || isNaN(score)) {
       return Response.json(
-        { error: "offer_id, criteria_id, score required" },
+        { error: "offer_id, criteria_id, and a valid score are required" },
         { status: 400 },
       );
     }

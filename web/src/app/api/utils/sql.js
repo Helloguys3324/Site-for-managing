@@ -182,7 +182,8 @@ function initSchema(db) {
       evaluator_id TEXT REFERENCES auth_users(id),
       score REAL NOT NULL DEFAULT 0,
       comment TEXT,
-      created_at TEXT DEFAULT (datetime('now'))
+      created_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(offer_id, criteria_id, evaluator_id)
     );
 
     CREATE TABLE IF NOT EXISTS documents (

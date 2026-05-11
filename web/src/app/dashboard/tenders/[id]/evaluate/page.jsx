@@ -63,6 +63,7 @@ export default function EvaluatePage({ params }) {
   const handleScoreSubmit = async () => {
     if (!selectedOffer) return;
     for (const [criteriaId, score] of Object.entries(scores)) {
+      if (score === "" || score === null) continue;
       await submitScore.mutateAsync({
         offer_id: selectedOffer,
         criteria_id: criteriaId,

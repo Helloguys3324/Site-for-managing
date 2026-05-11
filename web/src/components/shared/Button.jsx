@@ -2,16 +2,16 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   primary:
-    "bg-gradient-to-b from-[#5c7eb8] to-[#3f67a8] text-white border border-[#26426f] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(43,72,118,0.24)] hover:brightness-105",
+    "bg-gradient-to-b from-[#5c7eb8] to-[#3f67a8] dark:from-[#3a588b] dark:to-[#224579] text-white border border-[#26426f] dark:border-[#152748] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(43,72,118,0.24)] dark:shadow-[0_1px_0_rgba(255,255,255,0.1)_inset,0_8px_18px_rgba(0,0,0,0.5)] hover:brightness-105",
   secondary:
-    "bg-white/90 text-slate-700 border border-slate-300 hover:bg-white shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_8px_18px_rgba(15,23,42,0.09)]",
+    "bg-white/90 dark:bg-[#101a1f]/90 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#243640] hover:bg-white dark:hover:bg-[#16242b] shadow-[0_1px_0_rgba(255,255,255,0.8)_inset,0_8px_18px_rgba(15,23,42,0.09)] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_8px_18px_rgba(0,0,0,0.3)]",
   danger:
-    "bg-gradient-to-b from-[#d86c72] to-[#c44d55] text-white border border-[#7d343c] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(133,52,60,0.2)] hover:brightness-105",
-  ghost: "text-slate-600 hover:bg-blue-50",
+    "bg-gradient-to-b from-[#d86c72] to-[#c44d55] dark:from-[#ad4e53] dark:to-[#8c2d32] text-white border border-[#7d343c] dark:border-[#4d191d] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(133,52,60,0.2)] dark:shadow-[0_1px_0_rgba(255,255,255,0.1)_inset,0_8px_18px_rgba(0,0,0,0.5)] hover:brightness-105",
+  ghost: "text-slate-600 dark:text-slate-400 hover:bg-blue-50 dark:hover:bg-[#1f333b] dark:hover:text-slate-200",
   success:
-    "bg-gradient-to-b from-[#6c8f7c] to-[#537566] text-white border border-[#385345] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(56,83,69,0.2)] hover:brightness-105",
+    "bg-gradient-to-b from-[#6c8f7c] to-[#537566] dark:from-[#496556] dark:to-[#324a3e] text-white border border-[#385345] dark:border-[#1e3026] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset,0_8px_18px_rgba(56,83,69,0.2)] dark:shadow-[0_1px_0_rgba(255,255,255,0.1)_inset,0_8px_18px_rgba(0,0,0,0.5)] hover:brightness-105",
   outline_danger:
-    "bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset]",
+    "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 hover:bg-red-100 dark:hover:bg-red-900/40 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset] dark:shadow-[0_1px_0_rgba(255,255,255,0.05)_inset]",
 };
 
 const SIZES = {

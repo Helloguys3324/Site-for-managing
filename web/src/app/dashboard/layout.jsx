@@ -17,19 +17,8 @@ function DashboardLayout({ children }) {
     handler(mq); // initial
     mq.addEventListener("change", handler);
     
-    // Handle bfcache back button after logout
-    const handlePageShow = (e) => {
-      if (e.persisted || localStorage.getItem("mock_logged_out") === "true") {
-        if (!localStorage.getItem("procurenet_session") && localStorage.getItem("mock_logged_out") === "true") {
-           window.location.replace("/account/signin");
-        }
-      }
-    };
-    window.addEventListener("pageshow", handlePageShow);
-    
     return () => {
       mq.removeEventListener("change", handler);
-      window.removeEventListener("pageshow", handlePageShow);
     };
   }, []);
 
@@ -73,8 +62,8 @@ function DashboardLayout({ children }) {
     return null;
   }
 
-  // Redirect to onboarding if not complete
-  if (user && (!user.role || !user.org_id)) {
+  // Redirect to onboarding if not complete (Admins bypass organization requirement)
+  if (user && user.role !== "admin" && (!user.role || !user.org_id)) {
     if (typeof window !== "undefined") {
       window.location.replace("/onboarding");
     }

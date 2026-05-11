@@ -385,7 +385,17 @@ export function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
   const pathname = location?.pathname;
-  const isMobile = typeof window !== 'undefined' ? window.innerWidth < 768 : false;
+  const [isMobile, setIsMobile] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.data.type === 'sandbox:navigation') {
@@ -410,8 +420,9 @@ export function Layout({ children }: { children: ReactNode }) {
       );
     }
   }, [pathname]);
+
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -421,18 +432,18 @@ export function Layout({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{document.documentElement.dataset.theme=localStorage.getItem('pn-theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}",
+              "try{const t=localStorage.getItem('pn-theme')||'light';document.documentElement.dataset.theme=t}catch(e){}",
           }}
         />
         <script type="module" src="/src/__create/dev-error-overlay.js"></script>
         <link rel="icon" href="/src/__create/favicon.png" />
-        {LoadFontsSSR ? <LoadFontsSSR /> : null}
+        <LoadFonts />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <ErrorBoundaryWrapper>
           {children}
         </ErrorBoundaryWrapper>
-        <Toaster position={isMobile ? 'top-center' : 'bottom-right'} />
+        {isHydrated && <Toaster position={isMobile ? 'top-center' : 'bottom-right'} />}
         <ScrollRestoration />
         <Scripts />
         <script src="https://kit.fontawesome.com/2c15cc0cc7.js" crossOrigin="anonymous" async />

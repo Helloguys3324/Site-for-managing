@@ -93,33 +93,33 @@ export default function Home() {
   }, []);
 
   return (
-    <main ref={sceneRef} className="pro-home-root min-h-screen bg-[#071013] text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#071013]/90 backdrop-blur">
+    <main ref={sceneRef} className="pro-home-root min-h-screen bg-slate-50 dark:bg-[#071013] text-slate-900 dark:text-slate-100 transition-colors">
+      <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#071013]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a href="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-400 font-black text-slate-950">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 dark:bg-emerald-400 font-black text-white dark:text-slate-950 transition-colors">
               P
             </div>
-            <span className="text-lg font-bold tracking-tight">ProcureNet</span>
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors">ProcureNet</span>
           </a>
-          <nav className="hidden items-center gap-6 text-sm text-slate-300 md:flex">
-            <a href="#platform" className="hover:text-white">Platform</a>
-            <a href="#security" className="hover:text-white">Security</a>
-            <a href="#workflow" className="hover:text-white">Workflow</a>
+          <nav className="hidden items-center gap-6 text-sm text-slate-600 dark:text-slate-300 md:flex transition-colors">
+            <a href="#platform" className="hover:text-emerald-600 dark:hover:text-white">Platform</a>
+            <a href="#security" className="hover:text-emerald-600 dark:hover:text-white">Security</a>
+            <a href="#workflow" className="hover:text-emerald-600 dark:hover:text-white">Workflow</a>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <a href="/account/signin" className="rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-white/10">
+            <a href="/account/signin" className="rounded-lg border border-slate-300 dark:border-white/15 px-3 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
               Sign in
             </a>
-            <a href="/account/signup" className="hidden rounded-lg bg-emerald-400 px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-300 sm:inline-flex">
+            <a href="/account/signup" className="hidden rounded-lg bg-emerald-600 dark:bg-emerald-400 px-3 py-2 text-sm font-semibold text-white dark:text-slate-950 hover:bg-emerald-500 dark:hover:bg-emerald-300 sm:inline-flex transition-colors">
               Get verified
             </a>
           </div>
         </div>
       </header>
 
-      <section className="pro-home-hero relative overflow-hidden border-b border-white/10">
+      <section className="pro-home-hero relative overflow-hidden border-b border-slate-200 dark:border-white/10 transition-colors">
         <div className="pro-home-backdrop" aria-hidden="true">
           <div className="pro-home-glow pro-home-glow--one" />
           <div className="pro-home-glow pro-home-glow--two" />
@@ -162,70 +162,70 @@ export default function Home() {
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
           <div className="flex flex-col justify-center">
-            <div className="pro-home-entry pro-home-entry--1 mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-sm text-emerald-200">
+            <div className="pro-home-entry pro-home-entry--1 mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-400/30 bg-emerald-50 dark:bg-emerald-400/10 px-3 py-1 text-sm text-emerald-700 dark:text-emerald-200 transition-colors">
               <LockKeyhole size={15} /> Verified procurement workspace
             </div>
-            <h1 className="pro-home-entry pro-home-entry--2 max-w-3xl text-4xl font-black leading-tight tracking-normal text-white sm:text-6xl">
+            <h1 className="pro-home-entry pro-home-entry--2 max-w-3xl text-4xl font-black leading-tight tracking-normal text-slate-900 dark:text-white sm:text-6xl transition-colors">
               Procurement operations with verification, audit trails and live service APIs.
             </h1>
-            <p className="pro-home-entry pro-home-entry--3 mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              A darker, sharper operating system for tenders, offers, contracts and reports. Built for teams that need trust before access.
+            <p className="pro-home-entry pro-home-entry--3 mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300 transition-colors">
+              A high-security operating system for tenders, offers, contracts and reports. Built for teams that need trust before access.
             </p>
             <div className="pro-home-entry pro-home-entry--4 mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-400 px-5 py-3 font-bold text-slate-950 hover:bg-emerald-300">
+              <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-emerald-400 px-5 py-3 font-bold text-white dark:text-slate-950 hover:bg-emerald-500 dark:hover:bg-emerald-300 transition-colors">
                 Create verified account <ArrowRight size={18} />
               </a>
-              <a href="/account/signin" className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 px-5 py-3 font-bold text-white hover:bg-white/10">
+              <a href="/admin" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-white/15 px-5 py-3 font-bold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                 Admin sign in
               </a>
             </div>
           </div>
 
           <div className="relative">
-            <div className="pro-home-dashboard-shell pro-home-tilt rounded-2xl border border-white/10 bg-[#101a1f] p-3 shadow-2xl">
-              <div className="rounded-xl border border-white/10 bg-[#0b1418]/95">
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div className="pro-home-dashboard-shell pro-home-tilt rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-3 shadow-xl dark:shadow-2xl transition-colors">
+              <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0b1418]/95">
+                <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 px-4 py-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                   </div>
-                  <div className="text-xs text-slate-500">secure.procure.net/dashboard</div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500 transition-colors">secure.procure.net/dashboard</div>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-3">
                   {metrics.slice(0, 3).map(([value, label]) => (
-                    <div key={label} className="pro-home-soft-float rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                      <div className="text-2xl font-black text-white">{value}</div>
-                      <div className="mt-1 text-xs leading-5 text-slate-400">{label}</div>
+                    <div key={label} className="pro-home-soft-float rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 shadow-sm dark:shadow-none transition-colors">
+                      <div className="text-2xl font-black text-slate-900 dark:text-white">{value}</div>
+                      <div className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{label}</div>
                     </div>
                   ))}
                 </div>
                 <div className="grid gap-4 p-4 pt-0 lg:grid-cols-[1fr_.8fr]">
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 shadow-sm dark:shadow-none transition-colors">
                     <div className="mb-4 flex items-center justify-between">
                       <div>
-                        <div className="text-sm font-semibold text-white">Tender pipeline</div>
-                        <div className="text-xs text-slate-500">Submission, evaluation, award</div>
+                        <div className="text-sm font-semibold text-slate-900 dark:text-white">Tender pipeline</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 transition-colors">Submission, evaluation, award</div>
                       </div>
-                      <BarChart3 size={18} className="text-emerald-300" />
+                      <BarChart3 size={18} className="text-emerald-600 dark:text-emerald-300" />
                     </div>
                     <div className="space-y-3">
                       {["Cloud Infrastructure Services", "Medical Equipment Supply", "Cybersecurity Audit"].map((item, index) => (
-                        <div key={item} className="flex items-center justify-between rounded-lg bg-slate-950/70 px-3 py-3 transition-colors hover:bg-slate-900/80">
-                          <div className="text-sm text-slate-200">{item}</div>
-                          <span className={index === 0 ? "text-emerald-300" : index === 1 ? "text-amber-200" : "text-sky-300"}>
+                        <div key={item} className="flex items-center justify-between rounded-lg bg-slate-100/50 dark:bg-slate-950/70 px-3 py-3 transition-colors hover:bg-slate-200/50 dark:hover:bg-slate-900/80">
+                          <div className="text-sm text-slate-700 dark:text-slate-200">{item}</div>
+                          <span className={index === 0 ? "text-emerald-600 dark:text-emerald-300" : index === 1 ? "text-amber-600 dark:text-amber-200" : "text-sky-600 dark:text-sky-300"}>
                             <CheckCircle2 size={17} />
                           </span>
                         </div>
                       ))}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-                    <div className="mb-4 text-sm font-semibold text-white">Verification layer</div>
-                    <div className="space-y-3 text-sm text-slate-300">
+                  <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 shadow-sm dark:shadow-none transition-colors">
+                    <div className="mb-4 text-sm font-semibold text-slate-900 dark:text-white">Verification layer</div>
+                    <div className="space-y-3 text-sm text-slate-600 dark:text-slate-300">
                       <div className="flex items-center gap-2"><MailDot /> Email link required</div>
-                      <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-300" /> Strong password policy</div>
-                      <div className="flex items-center gap-2"><Network size={16} className="text-amber-200" /> QR robot check</div>
+                      <div className="flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-300" /> Strong password policy</div>
+                      <div className="flex items-center gap-2"><Network size={16} className="text-amber-600 dark:text-amber-200" /> QR robot check</div>
                     </div>
                   </div>
                 </div>
@@ -240,33 +240,33 @@ export default function Home() {
           {audiences.map((item, index) => (
             <article
               key={item.title}
-              className="pro-home-tilt rounded-2xl border border-white/10 bg-[#101a1f] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300/40 hover:shadow-[0_16px_45px_rgba(16,185,129,0.16)]"
+              className="pro-home-tilt rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-6 shadow-sm dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-emerald-600/40 dark:hover:border-emerald-300/40 hover:shadow-[0_16px_45px_rgba(5,150,105,0.08)] dark:hover:shadow-[0_16px_45px_rgba(16,185,129,0.16)]"
               style={{ animationDelay: `${index * 120}ms` }}
             >
-              <item.icon className="mb-5 text-emerald-300" size={28} />
-              <h2 className="text-xl font-bold text-white">{item.title}</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-400">{item.text}</p>
+              <item.icon className="mb-5 text-emerald-600 dark:text-emerald-300" size={28} />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white transition-colors">{item.title}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400 transition-colors">{item.text}</p>
             </article>
           ))}
         </div>
       </section>
 
-      <section id="security" className="border-y border-white/10 bg-[#0b1418]">
+      <section id="security" className="border-y border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-[#0b1418] transition-colors">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4">
           {metrics.map(([value, label], index) => (
             <div key={label} className="pro-home-entry" style={{ animationDelay: `${index * 110}ms` }}>
-              <div className="text-3xl font-black text-white">{value}</div>
-              <div className="mt-2 text-sm text-slate-400">{label}</div>
+              <div className="text-3xl font-black text-slate-900 dark:text-white transition-colors">{value}</div>
+              <div className="mt-2 text-sm text-slate-600 dark:text-slate-400 transition-colors">{label}</div>
             </div>
           ))}
         </div>
       </section>
 
       <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-white/10 bg-[#101a1f] p-6 sm:p-8">
+        <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-6 sm:p-8 shadow-sm dark:shadow-none transition-colors">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-black text-white">From public plan to signed contract</h2>
-            <p className="mt-3 text-slate-400">
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white transition-colors">From public plan to signed contract</h2>
+            <p className="mt-3 text-slate-600 dark:text-slate-400 transition-colors">
               Every object in the system is connected: plan items become tenders, tenders collect lots and criteria, offers move through evaluation, and contracts carry milestones.
             </p>
           </div>
@@ -274,14 +274,14 @@ export default function Home() {
             {["Plan", "Tender", "Evaluation", "Contract"].map((step, index) => (
               <div
                 key={step}
-                className="pro-home-tilt rounded-xl border border-white/10 bg-slate-950/50 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/45"
+                className="pro-home-tilt rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/50 p-4 shadow-sm dark:shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-600/45 dark:hover:border-emerald-300/45"
                 style={{ animationDelay: `${index * 130}ms` }}
               >
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-400 text-sm font-black text-slate-950">
+                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 dark:bg-emerald-400 text-sm font-black text-white dark:text-slate-950 transition-colors">
                   {index + 1}
                 </div>
-                <div className="font-bold text-white">{step}</div>
-                <div className="mt-2 text-sm text-slate-500">Controlled transitions, permissions and audit logs.</div>
+                <div className="font-bold text-slate-900 dark:text-white transition-colors">{step}</div>
+                <div className="mt-2 text-sm text-slate-500 transition-colors">Controlled transitions, permissions and audit logs.</div>
               </div>
             ))}
           </div>
@@ -292,5 +292,5 @@ export default function Home() {
 }
 
 function MailDot() {
-  return <span className="h-4 w-4 rounded-sm border border-emerald-300 bg-emerald-300/20" />;
+  return <span className="h-4 w-4 rounded-sm border border-emerald-600 dark:border-emerald-300 bg-emerald-600/20 dark:bg-emerald-300/20 transition-colors" />;
 }

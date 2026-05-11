@@ -2,10 +2,10 @@ import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState("light");
 
   useEffect(() => {
-    const stored = localStorage.getItem("pn-theme") || "dark";
+    const stored = localStorage.getItem("pn-theme") || "light";
     setTheme(stored);
     document.documentElement.dataset.theme = stored;
   }, []);

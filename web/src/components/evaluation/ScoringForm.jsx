@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Star, CheckCircle2, AlertCircle } from "lucide-react";
 import Button from "@/components/shared/Button";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,21 @@ export default function ScoringForm({
     (o) => !["draft", "withdrawn"].includes(o.status),
   );
   const selectedOffer = eligibleOffers.find((o) => o.id === selectedOfferId);
+
+  // ⚡ Bolt: Performance Optimization
+  // Pre-computing a Map avoids O(N^2) array.find() lookups within the criteria mapping loop.
+  // Impact: Improves rendering performance when evaluating an offer against many criteria.
+  const existingScoresMap = useMemo(() => {
+    const map = new Map();
+    if (selectedOffer?.scores) {
+      selectedOffer.scores.forEach((s) => {
+        if (s.evaluator_id === currentUserId) {
+          map.set(s.criteria_id, s);
+        }
+      });
+    }
+    return map;
+  }, [selectedOffer, currentUserId]);
 
   const handleSubmit = async () => {
     if (!selectedOfferId) {
@@ -85,9 +100,7 @@ export default function ScoringForm({
       {selectedOfferId && criteria.length > 0 && (
         <div className="space-y-4">
           {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
-            );
+            const existing = existingScoresMap.get(c.id);
             const val = scores[c.id] ?? existing?.score ?? "";
             const pct =
               val !== ""

@@ -6,7 +6,7 @@ import { LockKeyhole, ShieldCheck } from "lucide-react";
 function AdminSigninPage() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState("admin@procurenet.eu");
+  const [email, setEmail] = useState("admin@safetender.eu");
   const [password, setPassword] = useState("");
   const { signInWithCredentials } = useAuth();
   const { data: user, loading: userLoading } = useUser();
@@ -72,7 +72,7 @@ function AdminSigninPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@procurenet.eu"
+              placeholder="admin@safetender.eu"
               className="block w-full rounded-lg border border-zinc-200 bg-white px-4 py-2.5 text-zinc-900 focus:border-amber-500 focus:ring-amber-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:border-amber-400 dark:focus:ring-amber-400 sm:text-sm transition-colors"
             />
           </div>

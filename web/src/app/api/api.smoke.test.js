@@ -86,7 +86,7 @@ describe("API smoke checks", () => {
     const response = await signIn(
       new Request("http://localhost/api/security/signin", {
         method: "POST",
-        body: JSON.stringify({ email: "admin@procurenet.eu", password: "12345678", scope: "admin" }),
+        body: JSON.stringify({ email: "admin@safetender.eu", password: "12345678", scope: "admin" }),
       }),
     );
     const body = await response.json();
@@ -101,7 +101,7 @@ describe("API smoke checks", () => {
     const response = await signIn(
       new Request("http://localhost/api/security/signin", {
         method: "POST",
-        body: JSON.stringify({ email: "admin@procurenet.eu", password: "12345678", scope: "user" }),
+        body: JSON.stringify({ email: "admin@safetender.eu", password: "12345678", scope: "user" }),
       }),
     );
     const body = await response.json();
@@ -142,7 +142,7 @@ describe("API smoke checks", () => {
     const response = await signIn(
       new Request("http://localhost/api/security/signin", {
         method: "POST",
-        body: JSON.stringify({ email: "admin@procurenet.eu", password: "wrong-password", scope: "admin" }),
+        body: JSON.stringify({ email: "admin@safetender.eu", password: "wrong-password", scope: "admin" }),
       }),
     );
 

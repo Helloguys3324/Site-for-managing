@@ -61,7 +61,7 @@ export default function DashboardHome() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 animate-fade-in">
         <div>
-          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+          <h1 className="text-3xl font-bold text-slate-900 tracking-tight">SafeTender Dashboard</h1>
           <p className="text-slate-500 mt-1 flex items-center gap-2">
             Welcome back, <span className="font-semibold text-slate-700">{user?.name || user?.email}</span>
             <span className="text-slate-300">•</span>

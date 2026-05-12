@@ -98,9 +98,9 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a href="/" className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 dark:bg-emerald-400 font-black text-white dark:text-slate-950 transition-colors">
-              P
+              S
             </div>
-            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors">ProcureNet</span>
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white transition-colors">SafeTender</span>
           </a>
           <nav className="hidden items-center gap-6 text-sm text-slate-600 dark:text-slate-300 md:flex transition-colors">
             <a href="#platform" className="hover:text-emerald-600 dark:hover:text-white">Platform</a>
@@ -190,7 +190,7 @@ export default function Home() {
                     <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                   </div>
-                  <div className="text-xs text-slate-400 dark:text-slate-500 transition-colors">secure.procure.net/dashboard</div>
+                  <div className="text-xs text-slate-400 dark:text-slate-500 transition-colors">secure.safetender.eu/dashboard</div>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-3">
                   {metrics.slice(0, 3).map(([value, label]) => (

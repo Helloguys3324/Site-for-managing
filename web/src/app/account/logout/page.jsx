@@ -17,7 +17,7 @@ function LogoutPage() {
       <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-sm border border-slate-200 text-center">
         <h1 className="mb-4 text-2xl font-bold text-slate-900">Sign Out</h1>
         <p className="mb-8 text-slate-600">
-          Are you sure you want to sign out of ProcureNet?
+          Are you sure you want to sign out of SafeTender?
         </p>
 
         <div className="flex flex-col gap-3">

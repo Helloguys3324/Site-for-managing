@@ -1,7 +1,7 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import sql from "./sql";
 
-export const ADMIN_EMAIL = "admin@procurenet.eu";
+export const ADMIN_EMAIL = "admin@safetender.eu";
 export const ADMIN_PASSWORD = "12345678";
 export const DEMO_PASSWORD = "12345678";
 export const SESSION_COOKIE = "pn_session";
@@ -77,7 +77,7 @@ export async function ensureAdminAccount() {
   if (!existing.length) {
     const rows = await sql`
       INSERT INTO auth_users (id, email, name, role, org_id, password_hash, email_verified_at, image)
-      VALUES ('demo-1', ${email}, 'ProcureNet Admin', 'admin', 'org-1', ${passwordHash}, ${now}, 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin')
+      VALUES ('demo-1', ${email}, 'SafeTender Admin', 'admin', 'org-1', ${passwordHash}, ${now}, 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin')
       RETURNING *
     `;
     return rows[0];
@@ -103,11 +103,11 @@ export async function ensureDemoAccountCredentials() {
         email_verified_at = COALESCE(email_verified_at, ${now})
     WHERE email <> ${ADMIN_EMAIL}
       AND email IN (
-        'officer@procurenet.eu',
+        'officer@safetender.eu',
         'supplier@techvista.com',
         'evaluator@health.eu',
         'auditor@state.gov',
-        'manager@procurenet.eu'
+        'manager@safetender.eu'
       )
   `;
 }
@@ -191,8 +191,8 @@ export function getBaseUrl(request) {
 
 export async function sendVerificationEmail({ request, email, token }) {
   const verificationUrl = `${getBaseUrl(request)}/account/verify-email?token=${encodeURIComponent(token)}`;
-  const subject = "Verify your ProcureNet account";
-  const text = `Confirm your ProcureNet account by opening this secure link: ${verificationUrl}`;
+  const subject = "Verify your SafeTender account";
+  const text = `Confirm your SafeTender account by opening this secure link: ${verificationUrl}`;
 
   if (process.env.RESEND_API_KEY) {
     const response = await fetch("https://api.resend.com/emails", {
@@ -202,11 +202,11 @@ export async function sendVerificationEmail({ request, email, token }) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: process.env.EMAIL_FROM || "ProcureNet <onboarding@resend.dev>",
+        from: process.env.EMAIL_FROM || "SafeTender <onboarding@resend.dev>",
         to: [email],
         subject,
         text,
-        html: `<p>Confirm your ProcureNet account.</p><p><a href="${verificationUrl}">Verify email</a></p>`,
+        html: `<p>Confirm your SafeTender account.</p><p><a href="${verificationUrl}">Verify email</a></p>`,
       }),
     });
     if (!response.ok) {

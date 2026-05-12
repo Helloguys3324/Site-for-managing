@@ -77,7 +77,7 @@ function SigninPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-400 dark:text-slate-950 transition-colors">
             <LockKeyhole size={28} />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">ProcureNet</h1>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">SafeTender</h1>
           <p className="mt-2 text-slate-500 dark:text-slate-400 text-sm">
             Welcome back. Please sign in to your account.
           </p>

@@ -34,7 +34,7 @@ function DashboardLayout({ children }) {
       <div className="flex h-screen items-center justify-center bg-[var(--surface-bg)]">
         <div className="flex flex-col items-center gap-3 animate-fade-in">
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold shadow-lg">
-            P
+            S
           </div>
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-bounce" style={{ animationDelay: "0ms" }} />

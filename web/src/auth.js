@@ -24,8 +24,8 @@ async function firstPartyAuth() {
       return {
         user: {
           id: "demo-1",
-          email: "admin@procurenet.eu",
-          name: "ProcureNet Admin",
+          email: "admin@safetender.eu",
+          name: "SafeTender Admin",
           role: "admin",
           org_id: "org-1",
           email_verified_at: new Date().toISOString(),

@@ -11,7 +11,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.resolve(__dirname, "../../../../procurenet.db");
+const DB_PATH = path.resolve(__dirname, "../../../../safetender.db");
 
 let _db = null;
 
@@ -271,12 +271,12 @@ function seedData(db) {
   db.prepare(`INSERT INTO organizations (id, name, type, fiscal_id) VALUES (?, ?, ?, ?)`).run("org-5", "Baltic Construction Group", "private", "LT-BCG-3344");
 
   // Users
-  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-1", "admin@procurenet.eu", "ProcureNet Admin", "admin", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=admin");
-  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-2", "officer@procurenet.eu", "Elena Procurement", "procurement_officer", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=elena");
+  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-1", "admin@safetender.eu", "SafeTender Admin", "admin", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=admin");
+  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-2", "officer@safetender.eu", "Elena Procurement", "procurement_officer", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=elena");
   db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-3", "supplier@techvista.com", "Max Bidder", "bidder", "org-2", "https://api.dicebear.com/7.x/avataaars/svg?seed=max");
   db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-4", "evaluator@health.eu", "Dr. Anna Evaluator", "evaluator", "org-3", "https://api.dicebear.com/7.x/avataaars/svg?seed=anna");
   db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-5", "auditor@state.gov", "James Auditor", "auditor", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=james");
-  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-6", "manager@procurenet.eu", "Sarah Contract", "contract_manager", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=sarah");
+  db.prepare(`INSERT INTO auth_users (id, email, name, role, org_id, image) VALUES (?, ?, ?, ?, ?, ?)`).run("demo-6", "manager@safetender.eu", "Sarah Contract", "contract_manager", "org-1", "https://api.dicebear.com/7.x/avataaars/svg?seed=sarah");
 
   // Procurement Plans
   const plans = [

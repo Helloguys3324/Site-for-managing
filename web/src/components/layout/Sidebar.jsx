@@ -110,17 +110,17 @@ export default function Sidebar({ isOpen, onToggle }) {
           {isOpen ? (
             <a href="/dashboard" className="flex items-center gap-2.5 group">
               <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm shadow-sm group-hover:shadow-md transition-shadow">
-                P
+                S
               </div>
               <span className="text-lg font-bold tracking-tight">
-                <span className="text-blue-600">Procure</span>
-                <span className="text-slate-800">Net</span>
+                <span className="text-blue-600">Safe</span>
+                <span className="text-slate-800">Tender</span>
               </span>
             </a>
           ) : (
             <a href="/dashboard" className="mx-auto">
               <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-bold text-sm shadow-sm hover:shadow-md transition-shadow">
-                P
+                S
               </div>
             </a>
           )}

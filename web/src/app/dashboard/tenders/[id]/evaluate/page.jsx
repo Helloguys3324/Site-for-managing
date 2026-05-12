@@ -408,7 +408,7 @@ export default function EvaluatePage({ params }) {
           </div>
         </div>
         <div className="text-center text-[10px] text-slate-400 mt-12">
-          Generated automatically by ProcureNet System on {new Date().toLocaleDateString('en-GB')}
+          Generated automatically by SafeTender System on {new Date().toLocaleDateString('en-GB')}
         </div>
       </div>
     </div>

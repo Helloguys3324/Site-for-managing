@@ -146,7 +146,7 @@ const mockNotifications = Array.from({ length: 10 }, (_, i) => ({
 const mockAuditLogs = Array.from({ length: 25 }, (_, i) => ({
   id: i + 1,
   action: ["TENDER_CREATE", "TENDER_STATUS_CHANGE", "OFFER_CREATE", "OFFER_STATUS_CHANGE", "CONTRACT_CREATE", "CONTRACT_STATUS_CHANGE", "PLAN_CREATE", "PLAN_STATUS_CHANGE", "EVALUATION_SCORE", "PLAN_ITEM_ADD", "ONBOARDING_COMPLETE"][i % 11],
-  user_email: ["admin@procurenet.eu", "officer@procurenet.eu", "supplier@techvista.com", "evaluator@health.eu", "auditor@state.gov"][i % 5],
+  user_email: ["admin@safetender.eu", "officer@safetender.eu", "supplier@techvista.com", "evaluator@health.eu", "auditor@state.gov"][i % 5],
   user_role: ["admin", "procurement_officer", "bidder", "evaluator", "auditor"][i % 5],
   entity_type: ["tender", "tender", "offer", "offer", "contract", "contract", "plan", "plan", "evaluation_score", "plan_item", "user"][i % 11],
   entity_id: `ID-${1000 + i}`,
@@ -235,8 +235,8 @@ const reportsData = {
   },
   audit_summary: {
     auditSummary: [
-      { email: "admin@procurenet.eu", role: "admin", actions_count: 1245, last_action: new Date(NOW - HOUR).toISOString() },
-      { email: "officer@procurenet.eu", role: "procurement_officer", actions_count: 843, last_action: new Date(NOW - HOUR * 3).toISOString() },
+      { email: "admin@safetender.eu", role: "admin", actions_count: 1245, last_action: new Date(NOW - HOUR).toISOString() },
+      { email: "officer@safetender.eu", role: "procurement_officer", actions_count: 843, last_action: new Date(NOW - HOUR * 3).toISOString() },
       { email: "evaluator@health.eu", role: "evaluator", actions_count: 312, last_action: new Date(NOW - DAY).toISOString() },
       { email: "supplier@techvista.com", role: "bidder", actions_count: 189, last_action: new Date(NOW - DAY * 2).toISOString() },
       { email: "auditor@state.gov", role: "auditor", actions_count: 156, last_action: new Date(NOW - DAY * 3).toISOString() },
@@ -286,7 +286,7 @@ function routeRequest(url, method) {
   // Auth endpoints
   if (url.includes("/api/auth/")) {
     return respond({
-      user: { id: "demo-1", name: "ProcureNet Admin", email: "admin@procurenet.eu", role: "admin", org_id: "org-1", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin" },
+      user: { id: "demo-1", name: "SafeTender Admin", email: "admin@safetender.eu", role: "admin", org_id: "org-1", image: "https://api.dicebear.com/7.x/avataaars/svg?seed=admin" },
       expires: new Date(NOW + DAY * 30).toISOString(),
     });
   }
@@ -529,7 +529,7 @@ export function initDemoMode() {
   };
 
   console.log(
-    "%c🚀 PROCURENET%c Backend mode with demo fallback active",
+    "%c🚀 SAFETENDER%c Backend mode with demo fallback active",
     "color: #3b82f6; font-weight: bold; font-size: 14px;",
     "color: #64748b; font-size: 11px;"
   );

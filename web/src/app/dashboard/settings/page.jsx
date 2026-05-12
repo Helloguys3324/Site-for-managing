@@ -479,7 +479,7 @@ export default function SettingsPage() {
             <Shield size={18} className="text-blue-500 mt-0.5" />
             <div className="text-xs text-blue-700 leading-relaxed">
               <span className="font-bold">Security Note:</span> Removing a member will end all their active sessions. 
-              They will still be able to sign in to ProcureNet, but will no longer have access to your organization.
+              They will still be able to sign in to SafeTender, but will no longer have access to your organization.
             </div>
           </div>
         </div>

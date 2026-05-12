@@ -132,7 +132,7 @@ export default function MobileNav({ open, onClose }) {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-          <span className="text-xl font-bold text-blue-600">ProcureNet</span>
+          <span className="text-xl font-bold text-blue-600">SafeTender</span>
           <button
             onClick={onClose}
             className="p-2 rounded-xl hover:bg-blue-50 transition-colors"

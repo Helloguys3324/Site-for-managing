@@ -81,7 +81,7 @@ function OnboardingPage() {
             Complete Your Profile
           </h1>
           <p className="mt-2 text-slate-600 dark:text-slate-400">
-            Tell us about your organization to get started with ProcureNet.
+            Tell us about your organization to get started with SafeTender.
           </p>
         </div>
 

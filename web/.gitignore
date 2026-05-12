@@ -7,3 +7,6 @@
 
 # Local verification logs
 /dev-server.*.log
+web/evaluation_engine/target/
+web/safetender.db-shm
+web/safetender.db-wal

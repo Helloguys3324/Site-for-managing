@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import useUser from "@/utils/useUser";
 import {
@@ -231,15 +231,21 @@ export default function EvaluatePage({ params }) {
 
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
-              {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
-                return (
-                  <div
+              {(() => {
+                const selectedOfferObj = offers.find((o) => o.id === selectedOffer);
+                const scoresByCriteria = {};
+                if (selectedOfferObj && selectedOfferObj.scores) {
+                  for (const s of selectedOfferObj.scores) {
+                    if (s.evaluator_id === user?.id) {
+                      scoresByCriteria[s.criteria_id] = s;
+                    }
+                  }
+                }
+
+                return criteria.map((c) => {
+                  const existingScore = scoresByCriteria[c.id];
+                  return (
+                    <div
                     key={c.id}
                     className="border border-slate-100 rounded-lg p-4"
                   >
@@ -291,8 +297,9 @@ export default function EvaluatePage({ params }) {
                       </p>
                     )}
                   </div>
-                );
-              })}
+                  );
+                });
+              })()}
 
               {submitError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">

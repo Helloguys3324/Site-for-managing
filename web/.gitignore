@@ -7,3 +7,7 @@
 
 # Local verification logs
 /dev-server.*.log
+
+web/safetender.db-shm
+web/safetender.db-wal
+web/.vitest

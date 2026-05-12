@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Trophy } from "lucide-react";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatCurrency } from "@/lib/utils";
@@ -14,6 +15,19 @@ const RANK_STYLES = [
  */
 export default function RankingTable({ offers = [], criteria = [] }) {
   if (!offers.length) return null;
+
+  const scoresByOffer = useMemo(() => {
+    const map = {};
+    for (const offer of offers) {
+      map[offer.id] = {};
+      if (offer.scores) {
+        for (const score of offer.scores) {
+          map[offer.id][score.criteria_id] = score;
+        }
+      }
+    }
+    return map;
+  }, [offers]);
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
@@ -94,9 +108,7 @@ export default function RankingTable({ offers = [], criteria = [] }) {
                   <StatusBadge status={offer.status} />
                 </td>
                 {criteria.map((c) => {
-                  const score = offer.scores?.find(
-                    (s) => s.criteria_id === c.id,
-                  );
+                  const score = scoresByOffer[offer.id][c.id];
                   return (
                     <td
                       key={c.id}

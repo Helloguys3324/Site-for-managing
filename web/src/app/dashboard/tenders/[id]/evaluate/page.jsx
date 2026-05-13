@@ -229,15 +229,20 @@ export default function EvaluatePage({ params }) {
             </select>
           </div>
 
-          {selectedOffer && criteria.length > 0 && (
+          {selectedOffer && criteria.length > 0 && (() => {
+            const targetOffer = offers.find((o) => o.id === selectedOffer);
+            const scoreMap = new Map();
+            if (targetOffer?.scores) {
+              targetOffer.scores.forEach((s) => {
+                if (s.evaluator_id === user?.id) {
+                  scoreMap.set(s.criteria_id, s);
+                }
+              });
+            }
+            return (
             <div className="space-y-4">
               {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
+                const existingScore = scoreMap.get(c.id);
                 return (
                   <div
                     key={c.id}
@@ -315,7 +320,8 @@ export default function EvaluatePage({ params }) {
                 {submitScore.isPending ? "Submitting..." : "Submit Scores"}
               </button>
             </div>
-          )}
+            );
+          })()}
         </div>
       )}
 

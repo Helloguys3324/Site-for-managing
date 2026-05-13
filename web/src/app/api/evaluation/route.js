@@ -1,8 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
-
-import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoresBatchWasm, detectAbnormallyLowWasm, rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
 // Fisher-Yates shuffle seeded by evaluator_id — blind evaluation protocol (§5.4)
 // Deterministic per evaluator: same evaluator always sees same shuffled order
@@ -60,27 +58,39 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    const validOffersForPricing = offers.filter((o) => parseFloat(o.total_price) > 0);
+    const prices = validOffersForPricing.map((o) => parseFloat(o.total_price));
+
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
+        .map((i) => validOffersForPricing[i]?.id)
         .filter(Boolean),
     );
 
-    // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    // Group scores by offer_id using an O(1) Map
+    const scoresByOffer = new Map();
+    for (const score of scores) {
+      if (!scoresByOffer.has(score.offer_id)) {
+        scoresByOffer.set(score.offer_id, []);
+      }
+      scoresByOffer.get(score.offer_id).push(score);
+    }
+
+    // Compute WSM per offer in a single batch
+    const allOffersScores = offers.map(offer => scoresByOffer.get(offer.id) || []);
+    const batchTotalScores = await calculateWsmScoresBatchWasm(allOffersScores);
+
+    const evaluated = offers.map((offer, index) => {
+      const offerScores = allOffersScores[index];
+      const total_score = batchTotalScores[index];
       return {
         ...offer,
         scores: offerScores,
         total_score,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;

@@ -75,10 +75,24 @@ export default function EvaluatePage({ params }) {
   const canEvaluate = ["admin", "evaluator", "procurement_officer"].includes(
     user?.role,
   );
+
   const offers = data?.offers || [];
   const ranking = data?.ranking || [];
   const criteria = data?.criteria || [];
   const anomalyCount = data?.anomaly_count || 0;
+
+  const userScoresMap = useMemo(() => {
+    const map = new Map();
+    const selectedOfferObj = offers.find((o) => o.id === selectedOffer);
+    if (selectedOfferObj?.scores && user?.id) {
+       for (const s of selectedOfferObj.scores) {
+          if (s.evaluator_id === user.id) {
+             map.set(s.criteria_id, s);
+          }
+       }
+    }
+    return map;
+  }, [offers, selectedOffer, user?.id]);
 
   if (isLoading) {
     return (
@@ -232,14 +246,9 @@ export default function EvaluatePage({ params }) {
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
               {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
-                return (
-                  <div
+                  const existingScore = userScoresMap.get(c.id);
+                  return (
+                    <div
                     key={c.id}
                     className="border border-slate-100 rounded-lg p-4"
                   >

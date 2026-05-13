@@ -65,13 +65,20 @@ pub extern "C" fn detect_abnormally_low(
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
     let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    let (_, q3_val, _) = sorted.select_nth_unstable_by(q3_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    let q3 = q3_val.1;
+
+    let q1 = if q1_idx == q3_idx {
+        q3
+    } else {
+        let (_, q1_val, _) = sorted[0..q3_idx].select_nth_unstable_by(q1_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        q1_val.1
+    };
+
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 
@@ -102,7 +109,7 @@ pub extern "C" fn rank_offers(
 
     let mut indices: Vec<usize> = (0..len).collect();
 
-    indices.sort_by(|&a, &b| {
+    indices.sort_unstable_by(|&a, &b| {
         // total_score descending
         if scores[b] != scores[a] {
             return scores[b].partial_cmp(&scores[a]).unwrap_or(std::cmp::Ordering::Equal);

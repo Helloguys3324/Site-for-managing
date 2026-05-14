@@ -49,6 +49,79 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+export async function calculateWsmScoresBatchWasm(batchScores) {
+  const instance = await loadWasm();
+  const batchSize = batchScores.length;
+  if (batchSize === 0) return [];
+
+  // Flatten the arrays
+  let totalLen = 0;
+  const lengths = new Float64Array(batchSize);
+
+  for (let i = 0; i < batchSize; i++) {
+    const len = batchScores[i].length;
+    lengths[i] = len;
+    totalLen += len;
+  }
+
+  if (totalLen === 0) return Array(batchSize).fill(0);
+
+  const scoresArray = new Float64Array(totalLen);
+  const maxScoresArray = new Float64Array(totalLen);
+  const weightsArray = new Float64Array(totalLen);
+
+  let offset = 0;
+  for (let i = 0; i < batchSize; i++) {
+    const scores = batchScores[i];
+    for (let j = 0; j < scores.length; j++) {
+      scoresArray[offset] = parseFloat(scores[j].score);
+      maxScoresArray[offset] = parseFloat(scores[j].max_score);
+      weightsArray[offset] = parseFloat(scores[j].weight);
+      offset++;
+    }
+  }
+
+  // Allocate memory
+  const scoresPtr = instance.alloc(totalLen);
+  const maxScoresPtr = instance.alloc(totalLen);
+  const weightsPtr = instance.alloc(totalLen);
+  const lengthsPtr = instance.alloc(batchSize); // Use alloc for lengths as Float64Array
+  const resultsPtr = instance.alloc(batchSize);
+
+  // Re-instantiate memory view AFTER allocations
+  const memoryF64 = new Float64Array(instance.memory.buffer);
+
+  memoryF64.set(scoresArray, scoresPtr / 8);
+  memoryF64.set(maxScoresArray, maxScoresPtr / 8);
+  memoryF64.set(weightsArray, weightsPtr / 8);
+  memoryF64.set(lengths, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    batchSize,
+    resultsPtr
+  );
+
+  // Read results
+  const finalResults = [];
+  // Need to recreate view in case calculate_wsm_scores_batch grew memory (it shouldn't, but best practice)
+  const resultsMemoryF64 = new Float64Array(instance.memory.buffer);
+  for (let i = 0; i < batchSize; i++) {
+    finalResults.push(resultsMemoryF64[(resultsPtr / 8) + i]);
+  }
+
+  instance.dealloc(scoresPtr, totalLen);
+  instance.dealloc(maxScoresPtr, totalLen);
+  instance.dealloc(weightsPtr, totalLen);
+  instance.dealloc(lengthsPtr, batchSize);
+  instance.dealloc(resultsPtr, batchSize);
+
+  return finalResults;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;

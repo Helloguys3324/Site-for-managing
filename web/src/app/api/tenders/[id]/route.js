@@ -19,6 +19,9 @@ export async function GET(request, { params }) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
+    const userRows = await sql`SELECT role, org_id FROM auth_users WHERE id = ${session.user.id}`;
+    const user = userRows[0];
+
     const rows = await sql`
       SELECT t.*, o.name as org_name
       FROM tenders t
@@ -27,6 +30,13 @@ export async function GET(request, { params }) {
     `;
     if (!rows.length)
       return Response.json({ error: "Not found" }, { status: 404 });
+
+    if (
+      !["admin", "bidder", "viewer", "auditor"].includes(user.role) &&
+      rows[0].org_id !== user.org_id
+    ) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     const [lots, criteria, docs] = await Promise.all([
       sql`SELECT * FROM tender_lots WHERE tender_id = ${params.id} ORDER BY created_at`,
@@ -57,6 +67,10 @@ export async function PATCH(request, { params }) {
     const tender = tenderRows[0];
 
     if (!["admin", "procurement_officer"].includes(user.role)) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    if (user.role !== "admin" && tender.org_id !== user.org_id) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 

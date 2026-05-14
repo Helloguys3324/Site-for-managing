@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Star, CheckCircle2, AlertCircle } from "lucide-react";
 import Button from "@/components/shared/Button";
 import { cn } from "@/lib/utils";
@@ -20,10 +20,22 @@ export default function ScoringForm({
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
 
-  const eligibleOffers = offers.filter(
+  const eligibleOffers = useMemo(() => offers.filter(
     (o) => !["draft", "withdrawn"].includes(o.status),
-  );
+  ), [offers]);
   const selectedOffer = eligibleOffers.find((o) => o.id === selectedOfferId);
+
+  const existingScoresMap = useMemo(() => {
+    const map = {};
+    if (selectedOffer?.scores) {
+      for (const s of selectedOffer.scores) {
+        if (s.evaluator_id === currentUserId) {
+          map[s.criteria_id] = s;
+        }
+      }
+    }
+    return map;
+  }, [selectedOffer, currentUserId]);
 
   const handleSubmit = async () => {
     if (!selectedOfferId) {
@@ -85,9 +97,7 @@ export default function ScoringForm({
       {selectedOfferId && criteria.length > 0 && (
         <div className="space-y-4">
           {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
-            );
+            const existing = existingScoresMap[c.id];
             const val = scores[c.id] ?? existing?.score ?? "";
             const pct =
               val !== ""

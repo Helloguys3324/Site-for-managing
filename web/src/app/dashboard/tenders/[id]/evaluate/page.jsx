@@ -231,13 +231,18 @@ export default function EvaluatePage({ params }) {
 
           {selectedOffer && criteria.length > 0 && (
             <div className="space-y-4">
-              {criteria.map((c) => {
-                const existingScore = offers
-                  .find((o) => o.id === selectedOffer)
-                  ?.scores?.find(
-                    (s) =>
-                      s.criteria_id === c.id && s.evaluator_id === user?.id,
-                  );
+              {(() => {
+                const selectedOfferData = offers.find((o) => o.id === selectedOffer);
+                const userScores = new Map();
+                if (selectedOfferData?.scores) {
+                  for (const s of selectedOfferData.scores) {
+                    if (s.evaluator_id === user?.id) {
+                      userScores.set(s.criteria_id, s);
+                    }
+                  }
+                }
+                return criteria.map((c) => {
+                  const existingScore = userScores.get(c.id);
                 return (
                   <div
                     key={c.id}
@@ -292,7 +297,7 @@ export default function EvaluatePage({ params }) {
                     )}
                   </div>
                 );
-              })}
+              })})()}
 
               {submitError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">

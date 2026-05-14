@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight, BarChart3, CheckCircle2, FileCheck2, Gavel, LockKeyhole, Network, ShieldCheck } from "lucide-react";
 import ThemeToggle from "@/components/shared/ThemeToggle";
+import { motion } from "motion/react";
 import "./home-effects.css";
 
 const metrics = [
@@ -46,6 +47,26 @@ const atmosphereParticles = Array.from({ length: 24 }, (_, index) => ({
   duration: `${3.5 + (index % 5) * 1.1}s`,
   opacity: (0.2 + (index % 4) * 0.15).toFixed(2),
 }));
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+};
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+};
+
+const scaleIn = {
+  hidden: { opacity: 0, scale: 0.9, rotateX: 10, rotateY: -10 },
+  show: { opacity: 1, scale: 1, rotateX: 0, rotateY: 0, transition: { type: "spring", stiffness: 200, damping: 20, delay: 0.2 } },
+};
 
 export default function Home() {
   const sceneRef = useRef(null);
@@ -93,7 +114,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main ref={sceneRef} className="pro-home-root min-h-screen bg-slate-50 dark:bg-[#071013] text-slate-900 dark:text-slate-100 transition-colors">
+    <main ref={sceneRef} className="pro-home-root min-h-screen bg-slate-50 dark:bg-[#071013] text-slate-900 dark:text-slate-100 transition-colors overflow-x-hidden">
       <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-white/10 bg-white/90 dark:bg-[#071013]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <a href="/" className="flex items-center gap-3">
@@ -161,27 +182,27 @@ export default function Home() {
         </div>
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:py-24">
-          <div className="flex flex-col justify-center">
-            <div className="pro-home-entry pro-home-entry--1 mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-400/30 bg-emerald-50 dark:bg-emerald-400/10 px-3 py-1 text-sm text-emerald-700 dark:text-emerald-200 transition-colors">
+          <motion.div variants={staggerContainer} initial="hidden" animate="show" className="flex flex-col justify-center">
+            <motion.div variants={fadeInUp} className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-400/30 bg-emerald-50 dark:bg-emerald-400/10 px-3 py-1 text-sm text-emerald-700 dark:text-emerald-200 transition-colors">
               <LockKeyhole size={15} /> Verified procurement workspace
-            </div>
-            <h1 className="pro-home-entry pro-home-entry--2 max-w-3xl text-4xl font-black leading-tight tracking-normal text-slate-900 dark:text-white sm:text-6xl transition-colors">
-              Procurement operations with verification, audit trails and live service APIs.
-            </h1>
-            <p className="pro-home-entry pro-home-entry--3 mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300 transition-colors">
+            </motion.div>
+            <motion.h1 variants={fadeInUp} className="max-w-3xl text-4xl font-black leading-tight tracking-normal text-slate-900 dark:text-white sm:text-6xl transition-colors">
+              <span className="bg-gradient-to-r from-emerald-600 to-sky-500 dark:from-emerald-400 dark:to-sky-400 bg-clip-text text-transparent">Procurement operations</span> with verification, audit trails and live service APIs.
+            </motion.h1>
+            <motion.p variants={fadeInUp} className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300 transition-colors">
               A high-security operating system for tenders, offers, contracts and reports. Built for teams that need trust before access.
-            </p>
-            <div className="pro-home-entry pro-home-entry--4 mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-emerald-400 px-5 py-3 font-bold text-white dark:text-slate-950 hover:bg-emerald-500 dark:hover:bg-emerald-300 transition-colors">
+            </motion.p>
+            <motion.div variants={fadeInUp} className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <a href="/account/signup" className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 dark:bg-emerald-400 px-5 py-3 font-bold text-white dark:text-slate-950 hover:bg-emerald-500 dark:hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-600/20 dark:shadow-emerald-400/20">
                 Create verified account <ArrowRight size={18} />
               </a>
               <a href="/admin" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-white/15 px-5 py-3 font-bold text-slate-700 dark:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors">
                 Admin sign in
               </a>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="relative">
+          <motion.div initial="hidden" animate="show" variants={scaleIn} className="relative perspective-1200">
             <div className="pro-home-dashboard-shell pro-home-tilt rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-3 shadow-xl dark:shadow-2xl transition-colors">
               <div className="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#0b1418]/95">
                 <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 px-4 py-3">
@@ -193,11 +214,15 @@ export default function Home() {
                   <div className="text-xs text-slate-400 dark:text-slate-500 transition-colors">secure.safetender.eu/dashboard</div>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-3">
-                  {metrics.slice(0, 3).map(([value, label]) => (
-                    <div key={label} className="pro-home-soft-float rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 shadow-sm dark:shadow-none transition-colors">
+                  {metrics.slice(0, 3).map(([value, label], i) => (
+                    <motion.div
+                      key={label}
+                      className="pro-home-soft-float rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 shadow-sm dark:shadow-none transition-colors"
+                      style={{ animationDelay: `${i * -1.3}s` }}
+                    >
                       <div className="text-2xl font-black text-slate-900 dark:text-white">{value}</div>
                       <div className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{label}</div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
                 <div className="grid gap-4 p-4 pt-0 lg:grid-cols-[1fr_.8fr]">
@@ -231,60 +256,84 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       <section id="platform" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {audiences.map((item, index) => (
-            <article
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="grid gap-4 md:grid-cols-3"
+        >
+          {audiences.map((item) => (
+            <motion.article
+              variants={fadeInUp}
               key={item.title}
               className="pro-home-tilt rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-6 shadow-sm dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-emerald-600/40 dark:hover:border-emerald-300/40 hover:shadow-[0_16px_45px_rgba(5,150,105,0.08)] dark:hover:shadow-[0_16px_45px_rgba(16,185,129,0.16)]"
-              style={{ animationDelay: `${index * 120}ms` }}
             >
               <item.icon className="mb-5 text-emerald-600 dark:text-emerald-300" size={28} />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white transition-colors">{item.title}</h2>
               <p className="mt-3 text-sm leading-6 text-slate-500 dark:text-slate-400 transition-colors">{item.text}</p>
-            </article>
+            </motion.article>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       <section id="security" className="border-y border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-[#0b1418] transition-colors">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4">
-          {metrics.map(([value, label], index) => (
-            <div key={label} className="pro-home-entry" style={{ animationDelay: `${index * 110}ms` }}>
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+          variants={staggerContainer}
+          className="mx-auto grid max-w-7xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-4"
+        >
+          {metrics.map(([value, label]) => (
+            <motion.div variants={fadeInUp} key={label} className="">
               <div className="text-3xl font-black text-slate-900 dark:text-white transition-colors">{value}</div>
               <div className="mt-2 text-sm text-slate-600 dark:text-slate-400 transition-colors">{label}</div>
-            </div>
+            </motion.div>
           ))}
-        </div>
+        </motion.div>
       </section>
 
       <section id="workflow" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#101a1f] p-6 sm:p-8 shadow-sm dark:shadow-none transition-colors">
-          <div className="max-w-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ type: "spring", stiffness: 300, damping: 24 }}
+            className="max-w-2xl"
+          >
             <h2 className="text-3xl font-black text-slate-900 dark:text-white transition-colors">From public plan to signed contract</h2>
             <p className="mt-3 text-slate-600 dark:text-slate-400 transition-colors">
               Every object in the system is connected: plan items become tenders, tenders collect lots and criteria, offers move through evaluation, and contracts carry milestones.
             </p>
-          </div>
-          <div className="mt-8 grid gap-3 md:grid-cols-4">
+          </motion.div>
+          <motion.div
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+            className="mt-8 grid gap-3 md:grid-cols-4"
+          >
             {["Plan", "Tender", "Evaluation", "Contract"].map((step, index) => (
-              <div
+              <motion.div
+                variants={fadeInUp}
                 key={step}
                 className="pro-home-tilt rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/50 p-4 shadow-sm dark:shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-600/45 dark:hover:border-emerald-300/45"
-                style={{ animationDelay: `${index * 130}ms` }}
               >
                 <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 dark:bg-emerald-400 text-sm font-black text-white dark:text-slate-950 transition-colors">
                   {index + 1}
                 </div>
                 <div className="font-bold text-slate-900 dark:text-white transition-colors">{step}</div>
                 <div className="mt-2 text-sm text-slate-500 transition-colors">Controlled transitions, permissions and audit logs.</div>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
     </main>
@@ -292,5 +341,5 @@ export default function Home() {
 }
 
 function MailDot() {
-  return <span className="h-4 w-4 rounded-sm border border-emerald-600 dark:border-emerald-300 bg-emerald-600/20 dark:bg-emerald-300/20 transition-colors" />;
+  return <span className="inline-block h-4 w-4 rounded-sm border border-emerald-600 dark:border-emerald-300 bg-emerald-600/20 dark:bg-emerald-300/20 transition-colors" />
 }

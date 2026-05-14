@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
 import sql from "@/app/api/utils/sql";
-import { calculateWsmScoreWasm, detectAbnormallyLowWasm } from "@/lib/wasm/evaluation_engine.js";
+import { calculateWsmScoreWasm, detectAbnormallyLowWasm, calculateWsmScoresBatchWasm } from "@/lib/wasm/evaluation_engine.js";
 
 import { rankOffersWasm } from "@/lib/wasm/evaluation_engine.js";
 
@@ -42,6 +42,16 @@ export async function GET(request) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
+    // Check tender org_id for non-admins
+    const tenderRows = await sql`SELECT org_id FROM tenders WHERE id = ${tender_id}`;
+    if (!tenderRows.length) {
+      return Response.json({ error: "Tender not found" }, { status: 404 });
+    }
+    const tender = tenderRows[0];
+    if (user.role !== "admin" && user.role !== "auditor" && tender.org_id !== user.org_id) {
+       return Response.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const criteria =
       await sql`SELECT * FROM evaluation_criteria WHERE tender_id = ${tender_id} ORDER BY created_at`;
     const offers = await sql`
@@ -60,27 +70,49 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    const offersWithPrices = offers.filter(o => parseFloat(o.total_price) > 0);
+    const prices = offersWithPrices.map(o => parseFloat(o.total_price));
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
-        .filter(Boolean),
+        .map(i => offersWithPrices[i]?.id)
+        .filter(Boolean)
     );
 
     // Compute WSM per offer
-    const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
+    // Create O(1) lookup for scores
+    const scoresByOfferId = {};
+    for (const score of scores) {
+      if (!scoresByOfferId[score.offer_id]) scoresByOfferId[score.offer_id] = [];
+      scoresByOfferId[score.offer_id].push(score);
+    }
+
+    const offersWithScores = [];
+    const allScoresBatch = [];
+
+    for (const offer of offers) {
+      const offerScores = scoresByOfferId[offer.id] || [];
+      if (offerScores.length > 0) {
+        offersWithScores.push(offer);
+        allScoresBatch.push(offerScores);
+      }
+    }
+
+    // Process all scores in one WASM call
+    const batchResults = allScoresBatch.length > 0 ? await calculateWsmScoresBatchWasm(allScoresBatch) : [];
+
+    // Map results back to offers
+    let batchIndex = 0;
+    const evaluated = offers.map(offer => {
+      const offerScores = scoresByOfferId[offer.id] || [];
+      const hasScores = offerScores.length > 0;
       return {
         ...offer,
         scores: offerScores,
-        total_score,
+        total_score: hasScores ? batchResults[batchIndex++] : null,
         is_abnormally_low: anomalousOfferIds.has(offer.id),
       };
-    }));
+    });
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order
     const evaluatorId = session.user.id;
@@ -115,7 +147,7 @@ export async function POST(request) {
 
   try {
     const userRows =
-      await sql`SELECT role FROM auth_users WHERE id = ${session.user.id}`;
+      await sql`SELECT role, org_id FROM auth_users WHERE id = ${session.user.id}`;
     const user = userRows[0];
     if (!["admin", "evaluator", "procurement_officer"].includes(user.role)) {
       return Response.json({ error: "Forbidden" }, { status: 403 });
@@ -128,6 +160,17 @@ export async function POST(request) {
         { error: "offer_id, criteria_id, and a valid score are required" },
         { status: 400 },
       );
+    }
+
+    // Upsert score
+    // Check tender org_id for non-admins
+    const offerRows = await sql`SELECT tender_id FROM offers WHERE id = ${offer_id}`;
+    if (!offerRows.length) {
+      return Response.json({ error: "Offer not found" }, { status: 404 });
+    }
+    const tenderRows = await sql`SELECT org_id FROM tenders WHERE id = ${offerRows[0].tender_id}`;
+    if (tenderRows.length && user.role !== "admin" && tenderRows[0].org_id !== user.org_id) {
+      return Response.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Upsert score

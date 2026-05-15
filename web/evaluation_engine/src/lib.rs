@@ -53,6 +53,38 @@ pub extern "C" fn calculate_wsm_score(
 }
 
 #[no_mangle]
+pub extern "C" fn calculate_wsm_scores_batch(
+    flat_scores_ptr: *const f64,
+    flat_max_scores_ptr: *const f64,
+    flat_weights_ptr: *const f64,
+    total_len: usize,
+    lengths_ptr: *const f64, // JS typed arrays use Float64 for simple passing
+    num_offers: usize,
+    out_scores_ptr: *mut f64,
+) {
+    let scores = unsafe { std::slice::from_raw_parts(flat_scores_ptr, total_len) };
+    let max_scores = unsafe { std::slice::from_raw_parts(flat_max_scores_ptr, total_len) };
+    let weights = unsafe { std::slice::from_raw_parts(flat_weights_ptr, total_len) };
+    let lengths = unsafe { std::slice::from_raw_parts(lengths_ptr, num_offers) };
+    let out_scores = unsafe { std::slice::from_raw_parts_mut(out_scores_ptr, num_offers) };
+
+    let mut offset = 0;
+    for i in 0..num_offers {
+        let len = lengths[i] as usize;
+        if len == 0 {
+            out_scores[i] = -1.0; // Use -1.0 as sentinel for missing/invalid scores
+        } else {
+            let mut total = 0.0;
+            for j in 0..len {
+                total += (scores[offset + j] / max_scores[offset + j]) * weights[offset + j];
+            }
+            out_scores[i] = (total * 100.0).round() / 100.0;
+            offset += len;
+        }
+    }
+}
+
+#[no_mangle]
 pub extern "C" fn detect_abnormally_low(
     prices_ptr: *mut f64,
     len: usize,
@@ -65,13 +97,22 @@ pub extern "C" fn detect_abnormally_low(
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
     let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    let q3 = sorted
+        .select_nth_unstable_by(q3_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+        .1
+        .1; // Extract the f64 value
+    let q1 = if q1_idx == q3_idx {
+        q3
+    } else {
+        sorted[0..q3_idx]
+            .select_nth_unstable_by(q1_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+            .1
+            .1 // Extract the f64 value
+    };
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 
@@ -102,7 +143,7 @@ pub extern "C" fn rank_offers(
 
     let mut indices: Vec<usize> = (0..len).collect();
 
-    indices.sort_by(|&a, &b| {
+    indices.sort_unstable_by(|&a, &b| {
         // total_score descending
         if scores[b] != scores[a] {
             return scores[b].partial_cmp(&scores[a]).unwrap_or(std::cmp::Ordering::Equal);

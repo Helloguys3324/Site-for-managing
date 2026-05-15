@@ -12,7 +12,7 @@ export async function loadWasm() {
   wasmPromise = (async () => {
     // Next.js fix: load from project root to bypass webpack magic
     const wasmPath = path.resolve(process.cwd(), "src/lib/wasm/evaluation_engine.wasm");
-    const wasmBuffer = fs.readFileSync(wasmPath);
+    const wasmBuffer = await fs.promises.readFile(wasmPath);
 
     const wasmModule = await WebAssembly.instantiate(wasmBuffer, {});
     return wasmModule.instance.exports;
@@ -45,6 +45,72 @@ export async function calculateWsmScoreWasm(scoresData) {
   instance.dealloc(scoresPtr, len);
   instance.dealloc(maxScoresPtr, len);
   instance.dealloc(weightsPtr, len);
+
+  return result;
+}
+
+export async function calculateWsmScoresBatchWasm(offersScoresList) {
+  const instance = await loadWasm();
+  const numOffers = offersScoresList.length;
+  if (numOffers === 0) return [];
+
+  const lengthsArray = new Float64Array(numOffers);
+  let totalScores = 0;
+  for (let i = 0; i < numOffers; i++) {
+    lengthsArray[i] = offersScoresList[i].length;
+    totalScores += offersScoresList[i].length;
+  }
+
+  if (totalScores === 0) return new Array(numOffers).fill(-1.0);
+
+  const scoresArray = new Float64Array(totalScores);
+  const maxScoresArray = new Float64Array(totalScores);
+  const weightsArray = new Float64Array(totalScores);
+
+  let offset = 0;
+  for (let i = 0; i < numOffers; i++) {
+    for (let j = 0; j < offersScoresList[i].length; j++) {
+      const s = offersScoresList[i][j];
+      scoresArray[offset] = parseFloat(s.score);
+      maxScoresArray[offset] = parseFloat(s.max_score);
+      weightsArray[offset] = parseFloat(s.weight);
+      offset++;
+    }
+  }
+
+  const scoresPtr = instance.alloc(totalScores);
+  const maxScoresPtr = instance.alloc(totalScores);
+  const weightsPtr = instance.alloc(totalScores);
+  const lengthsPtr = instance.alloc(numOffers);
+  const outScoresPtr = instance.alloc(numOffers);
+
+  const memory = new Float64Array(instance.memory.buffer);
+
+  memory.set(scoresArray, scoresPtr / 8);
+  memory.set(maxScoresArray, maxScoresPtr / 8);
+  memory.set(weightsArray, weightsPtr / 8);
+  memory.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr,
+    maxScoresPtr,
+    weightsPtr,
+    lengthsPtr,
+    numOffers,
+    outScoresPtr
+  );
+
+  const outMemory = new Float64Array(instance.memory.buffer);
+  const result = [];
+  for (let i = 0; i < numOffers; i++) {
+    result.push(outMemory[outScoresPtr / 8 + i]);
+  }
+
+  instance.dealloc(scoresPtr, totalScores);
+  instance.dealloc(maxScoresPtr, totalScores);
+  instance.dealloc(weightsPtr, totalScores);
+  instance.dealloc(lengthsPtr, numOffers);
+  instance.dealloc(outScoresPtr, numOffers);
 
   return result;
 }

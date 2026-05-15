@@ -1,9 +1,22 @@
-.DS_Store
-/node_modules/
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# React Router
-/.react-router/
-/build/
+node_modules
+dist
+dist-ssr
+*.local
+.vitest/
 
-# Local verification logs
-/dev-server.*.log
+safetender.db
+safetender.db-shm
+safetender.db-wal
+
+.react-router/
+build/
+.env

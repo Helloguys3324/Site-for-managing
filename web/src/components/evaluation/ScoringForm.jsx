@@ -84,12 +84,17 @@ export default function ScoringForm({
 
       {selectedOfferId && criteria.length > 0 && (
         <div className="space-y-4">
-          {criteria.map((c) => {
-            const existing = selectedOffer?.scores?.find(
-              (s) => s.criteria_id === c.id && s.evaluator_id === currentUserId,
+          {(() => {
+            const currentEvaluatorScoresMap = new Map(
+              (selectedOffer?.scores || [])
+                .filter((s) => s.evaluator_id === currentUserId)
+                .map((s) => [s.criteria_id, s])
             );
-            const val = scores[c.id] ?? existing?.score ?? "";
-            const pct =
+
+            return criteria.map((c) => {
+              const existing = currentEvaluatorScoresMap.get(c.id);
+              const val = scores[c.id] ?? existing?.score ?? "";
+              const pct =
               val !== ""
                 ? Math.min((parseFloat(val) / c.max_score) * 100, 100)
                 : 0;
@@ -150,7 +155,8 @@ export default function ScoringForm({
                 )}
               </div>
             );
-          })}
+            });
+          })()}
 
           {error && (
             <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600">

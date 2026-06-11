@@ -34,22 +34,33 @@ pub extern "C" fn dealloc_u32(ptr: *mut u32, size: usize) {
 }
 
 #[no_mangle]
-pub extern "C" fn calculate_wsm_score(
+pub extern "C" fn calculate_wsm_scores_batch(
     scores_ptr: *const f64,
     max_scores_ptr: *const f64,
     weights_ptr: *const f64,
-    len: usize,
-) -> f64 {
-    let scores = unsafe { std::slice::from_raw_parts(scores_ptr, len) };
-    let max_scores = unsafe { std::slice::from_raw_parts(max_scores_ptr, len) };
-    let weights = unsafe { std::slice::from_raw_parts(weights_ptr, len) };
+    lengths_ptr: *const f64,
+    num_offers: usize,
+    out_scores_ptr: *mut f64,
+) {
+    let lengths = unsafe { std::slice::from_raw_parts(lengths_ptr, num_offers) };
+    let out_scores = unsafe { std::slice::from_raw_parts_mut(out_scores_ptr, num_offers) };
 
-    let mut total = 0.0;
-    for i in 0..len {
-        total += (scores[i] / max_scores[i]) * weights[i];
+    let total_len: usize = lengths.iter().map(|&x| x as usize).sum();
+
+    let scores = unsafe { std::slice::from_raw_parts(scores_ptr, total_len) };
+    let max_scores = unsafe { std::slice::from_raw_parts(max_scores_ptr, total_len) };
+    let weights = unsafe { std::slice::from_raw_parts(weights_ptr, total_len) };
+
+    let mut offset = 0;
+    for i in 0..num_offers {
+        let len = lengths[i] as usize;
+        let mut total = 0.0;
+        for j in 0..len {
+            total += (scores[offset + j] / max_scores[offset + j]) * weights[offset + j];
+        }
+        out_scores[i] = (total * 100.0).round() / 100.0;
+        offset += len;
     }
-
-    (total * 100.0).round() / 100.0
 }
 
 #[no_mangle]
@@ -65,13 +76,24 @@ pub extern "C" fn detect_abnormally_low(
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
     let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    // Use select_nth_unstable_by instead of full sort
+    // Always select the larger index (q3_idx) first
+    let (_, &mut (_, q3), _) = sorted.select_nth_unstable_by(q3_idx, |a, b| {
+        a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    let q1 = if q1_idx == q3_idx {
+        q3
+    } else {
+        let (_, &mut (_, q1_val), _) = sorted[0..q3_idx].select_nth_unstable_by(q1_idx, |a, b| {
+            a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)
+        });
+        q1_val
+    };
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 
@@ -102,7 +124,7 @@ pub extern "C" fn rank_offers(
 
     let mut indices: Vec<usize> = (0..len).collect();
 
-    indices.sort_by(|&a, &b| {
+    indices.sort_unstable_by(|&a, &b| {
         // total_score descending
         if scores[b] != scores[a] {
             return scores[b].partial_cmp(&scores[a]).unwrap_or(std::cmp::Ordering::Equal);

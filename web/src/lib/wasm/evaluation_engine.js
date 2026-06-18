@@ -104,20 +104,27 @@ export async function rankOffersWasm(evaluatedOffers) {
     resultOffers.push(evaluatedOffers[idx]);
   }
 
-  // Handle reference_number tie-breaker
-  for(let i = 0; i < len - 1; i++) {
-      if (
-          resultOffers[i].total_score === resultOffers[i+1].total_score &&
-          parseFloat(resultOffers[i].total_price || 0) === parseFloat(resultOffers[i+1].total_price || 0) &&
-          new Date(resultOffers[i].submitted_at).getTime() === new Date(resultOffers[i+1].submitted_at).getTime()
-      ) {
-          if ((resultOffers[i].reference_number || "").localeCompare(resultOffers[i+1].reference_number || "") > 0) {
-              const tmp = resultOffers[i];
-              resultOffers[i] = resultOffers[i+1];
-              resultOffers[i+1] = tmp;
-              if (i > 0) i -= 2;
-          }
+  // Handle reference_number tie-breaker efficiently
+  let i = 0;
+  while (i < len) {
+    let j = i + 1;
+    while (j < len &&
+        resultOffers[j].total_score === resultOffers[i].total_score &&
+        parseFloat(resultOffers[j].total_price || 0) === parseFloat(resultOffers[i].total_price || 0) &&
+        new Date(resultOffers[j].submitted_at).getTime() === new Date(resultOffers[i].submitted_at).getTime()
+    ) {
+      j++;
+    }
+
+    if (j > i + 1) {
+      // Sort the tied slice by reference_number
+      const tiedSlice = resultOffers.slice(i, j);
+      tiedSlice.sort((a, b) => (a.reference_number || "").localeCompare(b.reference_number || ""));
+      for (let k = 0; k < tiedSlice.length; k++) {
+        resultOffers[i + k] = tiedSlice[k];
       }
+    }
+    i = j;
   }
 
   instance.dealloc(scoresPtr, len);

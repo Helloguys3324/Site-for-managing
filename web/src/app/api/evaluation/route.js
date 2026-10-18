@@ -60,17 +60,26 @@ export async function GET(request) {
     `;
 
     // Anomaly detection on prices (before shuffling)
-    const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
+    // ⚡ Bolt Optimization: Pre-compute non-zero priced offers to avoid O(n^2) filtering in map
+    const pricedOffers = offers.filter((o) => parseFloat(o.total_price) > 0);
+    const prices = pricedOffers.map((o) => parseFloat(o.total_price));
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
+        .map((i) => pricedOffers[i]?.id)
         .filter(Boolean),
     );
 
+    // ⚡ Bolt Optimization: Group scores by offer_id to turn O(n*m) lookup into O(1)
+    const scoresByOffer = scores.reduce((acc, score) => {
+      if (!acc[score.offer_id]) acc[score.offer_id] = [];
+      acc[score.offer_id].push(score);
+      return acc;
+    }, {});
+
     // Compute WSM per offer
     const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
+      const offerScores = scoresByOffer[offer.id] || [];
       const total_score = offerScores.length
         ? await calculateWsmScoreWasm(offerScores)
         : null;

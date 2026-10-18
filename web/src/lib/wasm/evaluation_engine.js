@@ -49,6 +49,62 @@ export async function calculateWsmScoreWasm(scoresData) {
   return result;
 }
 
+
+export async function calculateWsmScoresBatchWasm(offersScores) {
+  const instance = await loadWasm();
+  const numOffers = offersScores.length;
+  if (numOffers === 0) return [];
+
+  const lengthsData = offersScores.map(scores => scores.length);
+  const totalLen = lengthsData.reduce((acc, l) => acc + l, 0);
+
+  const scoresArray = new Float64Array(totalLen);
+  const maxScoresArray = new Float64Array(totalLen);
+  const weightsArray = new Float64Array(totalLen);
+  const lengthsArray = new Float64Array(lengthsData);
+
+  let offset = 0;
+  for (const scores of offersScores) {
+    for (const s of scores) {
+      scoresArray[offset] = parseFloat(s.score);
+      maxScoresArray[offset] = parseFloat(s.max_score);
+      weightsArray[offset] = parseFloat(s.weight);
+      offset++;
+    }
+  }
+
+  const scoresPtr = instance.alloc(totalLen * 8);
+  const maxScoresPtr = instance.alloc(totalLen * 8);
+  const weightsPtr = instance.alloc(totalLen * 8);
+  const lengthsPtr = instance.alloc(numOffers * 8);
+  const outScoresPtr = instance.alloc(numOffers * 8);
+
+  const memory = new Float64Array(instance.memory.buffer);
+  memory.set(scoresArray, scoresPtr / 8);
+  memory.set(maxScoresArray, maxScoresPtr / 8);
+  memory.set(weightsArray, weightsPtr / 8);
+  memory.set(lengthsArray, lengthsPtr / 8);
+
+  instance.calculate_wsm_scores_batch(
+    scoresPtr, maxScoresPtr, weightsPtr, lengthsPtr, numOffers, outScoresPtr
+  );
+
+  const outMemory = new Float64Array(instance.memory.buffer);
+  const results = [];
+  for (let i = 0; i < numOffers; i++) {
+    const val = outMemory[(outScoresPtr / 8) + i];
+    results.push(val === -1.0 ? null : val);
+  }
+
+  instance.dealloc(scoresPtr, totalLen * 8);
+  instance.dealloc(maxScoresPtr, totalLen * 8);
+  instance.dealloc(weightsPtr, totalLen * 8);
+  instance.dealloc(lengthsPtr, numOffers * 8);
+  instance.dealloc(outScoresPtr, numOffers * 8);
+
+  return results;
+}
+
 export async function detectAbnormallyLowWasm(pricesData, thresholdFactor = 1.5) {
   const instance = await loadWasm();
   const len = pricesData.length;
@@ -105,19 +161,25 @@ export async function rankOffersWasm(evaluatedOffers) {
   }
 
   // Handle reference_number tie-breaker
-  for(let i = 0; i < len - 1; i++) {
-      if (
-          resultOffers[i].total_score === resultOffers[i+1].total_score &&
-          parseFloat(resultOffers[i].total_price || 0) === parseFloat(resultOffers[i+1].total_price || 0) &&
-          new Date(resultOffers[i].submitted_at).getTime() === new Date(resultOffers[i+1].submitted_at).getTime()
-      ) {
-          if ((resultOffers[i].reference_number || "").localeCompare(resultOffers[i+1].reference_number || "") > 0) {
-              const tmp = resultOffers[i];
-              resultOffers[i] = resultOffers[i+1];
-              resultOffers[i+1] = tmp;
-              if (i > 0) i -= 2;
-          }
+  let start = 0;
+  while (start < resultOffers.length) {
+    let end = start + 1;
+    while (
+      end < resultOffers.length &&
+      resultOffers[end].total_score === resultOffers[start].total_score &&
+      parseFloat(resultOffers[end].total_price || 0) === parseFloat(resultOffers[start].total_price || 0) &&
+      new Date(resultOffers[end].submitted_at).getTime() === new Date(resultOffers[start].submitted_at).getTime()
+    ) {
+      end++;
+    }
+    if (end > start + 1) {
+      const subset = resultOffers.slice(start, end);
+      subset.sort((a, b) => (a.reference_number || "").localeCompare(b.reference_number || ""));
+      for (let i = 0; i < subset.length; i++) {
+        resultOffers[start + i] = subset[i];
       }
+    }
+    start = end;
   }
 
   instance.dealloc(scoresPtr, len);

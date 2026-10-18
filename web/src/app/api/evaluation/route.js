@@ -62,24 +62,45 @@ export async function GET(request) {
     // Anomaly detection on prices (before shuffling)
     const prices = offers.map((o) => parseFloat(o.total_price)).filter(Boolean);
     const anomalyIndices = await detectAbnormallyLowWasm(prices);
+
+    // ⚡ Bolt: Replaced O(N^2) array filtering inside map with O(N) pre-computed valid offers array
+    const validOffers = offers.filter((o) => parseFloat(o.total_price) > 0);
     const anomalousOfferIds = new Set(
       anomalyIndices
-        .map((i) => offers.filter((o) => parseFloat(o.total_price) > 0)[i]?.id)
+        .map((i) => validOffers[i]?.id)
         .filter(Boolean),
     );
 
+    // ⚡ Bolt: Replaced O(N^2) scores.filter inside loop with O(N) lookup map for O(1) access
+    const scoresByOfferId = scores.reduce((acc, score) => {
+      if (!acc[score.offer_id]) acc[score.offer_id] = [];
+      acc[score.offer_id].push(score);
+      return acc;
+    }, {});
+
     // Compute WSM per offer
     const evaluated = await Promise.all(offers.map(async (offer) => {
-      const offerScores = scores.filter((s) => s.offer_id === offer.id);
-      const total_score = offerScores.length
-        ? await calculateWsmScoreWasm(offerScores)
-        : null;
-      return {
-        ...offer,
-        scores: offerScores,
-        total_score,
-        is_abnormally_low: anomalousOfferIds.has(offer.id),
-      };
+      try {
+        const offerScores = scoresByOfferId[offer.id] || [];
+        const total_score = offerScores.length
+          ? await calculateWsmScoreWasm(offerScores)
+          : null;
+        return {
+          ...offer,
+          scores: offerScores,
+          total_score,
+          is_abnormally_low: anomalousOfferIds.has(offer.id),
+        };
+      } catch (err) {
+        console.error(`[Evaluation] Failed to evaluate offer ${offer.id}:`, err);
+        return {
+          ...offer,
+          scores: [],
+          total_score: null,
+          is_abnormally_low: false,
+          error: "Evaluation failed for this offer"
+        };
+      }
     }));
 
     // Blind evaluation: shuffle offers per evaluator so they cannot be influenced by order

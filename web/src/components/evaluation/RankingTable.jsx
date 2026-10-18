@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Trophy } from "lucide-react";
 import StatusBadge from "@/components/shared/StatusBadge";
 import { formatCurrency } from "@/lib/utils";
@@ -13,6 +14,19 @@ const RANK_STYLES = [
  * @param {{ offers: any[], criteria: any[] }} props
  */
 export default function RankingTable({ offers = [], criteria = [] }) {
+  // ⚡ Bolt: Performance Optimization
+  // Replaced O(N^2) array.find() inside criteria.map() with an O(N) pre-computed Map lookup
+  // Impact: Reduces rendering time for large tables with many criteria and offers
+  const offersWithScoreMaps = useMemo(() => {
+    return offers.map((offer) => {
+      const scoreMap = new Map();
+      if (offer.scores) {
+        offer.scores.forEach((s) => scoreMap.set(s.criteria_id, s));
+      }
+      return { ...offer, scoreMap };
+    });
+  }, [offers]);
+
   if (!offers.length) return null;
 
   return (
@@ -56,7 +70,7 @@ export default function RankingTable({ offers = [], criteria = [] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {offers.map((offer) => (
+            {offersWithScoreMaps.map((offer) => (
               <tr
                 key={offer.id}
                 className={
@@ -94,9 +108,7 @@ export default function RankingTable({ offers = [], criteria = [] }) {
                   <StatusBadge status={offer.status} />
                 </td>
                 {criteria.map((c) => {
-                  const score = offer.scores?.find(
-                    (s) => s.criteria_id === c.id,
-                  );
+                  const score = offer.scoreMap.get(c.id);
                   return (
                     <td
                       key={c.id}

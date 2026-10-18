@@ -53,6 +53,41 @@ pub extern "C" fn calculate_wsm_score(
 }
 
 #[no_mangle]
+pub extern "C" fn calculate_wsm_scores_batch(
+    scores_ptr: *const f64,
+    max_scores_ptr: *const f64,
+    weights_ptr: *const f64,
+    offer_lengths_ptr: *const u32,
+    num_offers: usize,
+    out_scores_ptr: *mut f64,
+) {
+    let offer_lengths = unsafe { std::slice::from_raw_parts(offer_lengths_ptr, num_offers) };
+    let out_scores = unsafe { std::slice::from_raw_parts_mut(out_scores_ptr, num_offers) };
+
+    let mut current_offset: usize = 0;
+
+    for i in 0..num_offers {
+        let len = offer_lengths[i] as usize;
+        if len == 0 {
+            out_scores[i] = 0.0;
+            continue;
+        }
+
+        let scores = unsafe { std::slice::from_raw_parts(scores_ptr.add(current_offset), len) };
+        let max_scores = unsafe { std::slice::from_raw_parts(max_scores_ptr.add(current_offset), len) };
+        let weights = unsafe { std::slice::from_raw_parts(weights_ptr.add(current_offset), len) };
+
+        let mut total = 0.0;
+        for j in 0..len {
+            total += (scores[j] / max_scores[j]) * weights[j];
+        }
+
+        out_scores[i] = (total * 100.0).round() / 100.0;
+        current_offset += len;
+    }
+}
+
+#[no_mangle]
 pub extern "C" fn detect_abnormally_low(
     prices_ptr: *mut f64,
     len: usize,
@@ -64,14 +99,17 @@ pub extern "C" fn detect_abnormally_low(
     }
 
     let prices = unsafe { std::slice::from_raw_parts(prices_ptr, len) };
-    let mut sorted: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
-    sorted.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+    let mut data: Vec<(usize, f64)> = prices.iter().cloned().enumerate().collect();
 
     let q1_idx = len / 4;
     let q3_idx = (3 * len) / 4;
 
-    let q1 = sorted[q1_idx].1;
-    let q3 = sorted[q3_idx].1;
+    // Calculate the larger index first (Q3)
+    let (_, &mut (_, q3), _) = data.select_nth_unstable_by(q3_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+
+    // Then select Q1 from the correctly partitioned sub-slice
+    let (_, &mut (_, q1), _) = data[0..q3_idx].select_nth_unstable_by(q1_idx, |a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+
     let iqr = q3 - q1;
     let lower_bound = q1 - threshold_factor * iqr;
 

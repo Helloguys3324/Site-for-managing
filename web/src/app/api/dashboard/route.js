@@ -17,18 +17,18 @@ export async function GET() {
 
     const [tenderStats, offerStats, contractStats, recentAudit] =
       await Promise.all([
-        sql`SELECT COUNT(*) FILTER (WHERE status = 'submission_open') as submission_open,
-                 COUNT(*) FILTER (WHERE status = 'published') as published,
-                 COUNT(*) FILTER (WHERE status = 'under_evaluation') as under_evaluation,
-                 COUNT(*) FILTER (WHERE status = 'awarded') as awarded,
-                 COUNT(*) FILTER (WHERE status NOT IN ('cancelled','completed')) as active,
+        sql`SELECT COUNT(CASE WHEN status = 'submission_open' THEN 1 END) as submission_open,
+                 COUNT(CASE WHEN status = 'published' THEN 1 END) as published,
+                 COUNT(CASE WHEN status = 'under_evaluation' THEN 1 END) as under_evaluation,
+                 COUNT(CASE WHEN status = 'awarded' THEN 1 END) as awarded,
+                 COUNT(CASE WHEN status NOT IN ('cancelled','completed') THEN 1 END) as active,
                  COUNT(*) as total,
-                 COALESCE(SUM(estimated_value) FILTER (WHERE status NOT IN ('cancelled','completed')), 0) as total_value
+                 COALESCE(SUM(CASE WHEN status NOT IN ('cancelled','completed') THEN estimated_value END), 0) as total_value
           FROM tenders`,
         user.role === "bidder"
-          ? sql`SELECT COUNT(*) as total, COUNT(*) FILTER (WHERE status = 'submitted') as submitted
+          ? sql`SELECT COUNT(*) as total, COUNT(CASE WHEN status = 'submitted' THEN 1 END) as submitted
               FROM offers WHERE bidder_org_id = ${user.org_id}`
-          : sql`SELECT COUNT(*) as total, COUNT(*) FILTER (WHERE status = 'submitted') as submitted
+          : sql`SELECT COUNT(*) as total, COUNT(CASE WHEN status = 'submitted' THEN 1 END) as submitted
               FROM offers`,
         sql`SELECT COUNT(*) as total,
                  COALESCE(SUM(value),0) as total_value
